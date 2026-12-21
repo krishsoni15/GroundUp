@@ -5,6 +5,12 @@ Official public landing website for **GroundUp** — Construction Procurement, B
 - **Public Marketing Repo:** `https://github.com/krishsoni15/GroundUp`
 - **ERP Application Portal:** [`https://groundup-erp.vercel.app`](https://groundup-erp.vercel.app/) (`https://github.com/krishsoni15/groundup-erp`)
 
+## Product Walkthrough Film (1:00)
+
+[![Watch GroundUp 60-Second Launch Film](public/images/launch-video-poster.jpg)](public/videos/groundup-launch.mp4)
+
+> **Watch the 60-Second Widescreen Walkthrough:** [Play Video](public/videos/groundup-launch.mp4)
+
 ## Quick Start
 
 ```bash
