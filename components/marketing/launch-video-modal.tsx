@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowRight, Play } from "lucide-react";
+import { X, ArrowRight, Play, Volume2, VolumeX } from "lucide-react";
 
 interface LaunchVideoModalProps {
   isOpen: boolean;
@@ -16,23 +16,47 @@ interface LaunchVideoModalProps {
  */
 export function LaunchVideoModal({ isOpen, onClose, onBookDemo }: LaunchVideoModalProps) {
   const [mounted, setMounted] = useState(false);
+  const [autoMuted, setAutoMuted] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setAutoMuted(false);
+      return;
+    }
     document.body.style.overflow = "hidden";
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKey);
+
+    const video = videoRef.current;
+    if (video) {
+      video.play().catch(() => {
+        // Direct-link visits without a prior user gesture block unmuted autoplay;
+        // fall back to muted autoplay with a clear unmute toggle.
+        video.muted = true;
+        setAutoMuted(true);
+        video.play().catch(() => {});
+      });
+    }
+
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKey);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, mounted, onClose]);
+
+  const handleToggleUnmute = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    setAutoMuted(video.muted);
+  };
 
   if (!mounted) return null;
 
@@ -72,6 +96,26 @@ export function LaunchVideoModal({ isOpen, onClose, onBookDemo }: LaunchVideoMod
               </div>
 
               <div className="flex items-center gap-2.5">
+                {autoMuted && (
+                  <button
+                    type="button"
+                    onClick={handleToggleUnmute}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer"
+                  >
+                    <VolumeX className="h-3.5 w-3.5" />
+                    Tap to Unmute
+                  </button>
+                )}
+                {!autoMuted && (
+                  <button
+                    type="button"
+                    onClick={handleToggleUnmute}
+                    aria-label="Toggle sound"
+                    className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors cursor-pointer"
+                  >
+                    <Volume2 className="h-4 w-4" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -97,12 +141,18 @@ export function LaunchVideoModal({ isOpen, onClose, onBookDemo }: LaunchVideoMod
             {/* 16:9 Widescreen Player */}
             <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-white/15 shadow-[0_28px_80px_-16px_rgba(0,0,0,0.8)]">
               <video
+                ref={videoRef}
                 src="/videos/groundup-launch.mp4"
                 poster="/images/launch-video-poster.jpg"
                 controls
                 autoPlay
                 playsInline
                 preload="metadata"
+                onVolumeChange={() => {
+                  if (videoRef.current) {
+                    setAutoMuted(videoRef.current.muted);
+                  }
+                }}
                 className="w-full h-full object-contain"
               />
             </div>
