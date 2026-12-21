@@ -20,12 +20,12 @@
 
 ---
 
-## Live Ecosystem
+## Live Website &amp; Workspace Access
 
-| Surface | Repository | Purpose | Live URL |
+| Surface | Access | Purpose | Live URL |
 | :--- | :--- | :--- | :--- |
-| **Public Website &amp; Guest Sandbox** | [`krishsoni15/GroundUp`](https://github.com/krishsoni15/GroundUp) | Marketing showcase, 60s launch film, ROI calculator, demo booking, &amp; read-only `/guest` ERP explorer | [groundup-landing.vercel.app](https://groundup-landing.vercel.app/) |
-| **Full Production ERP Application** | [`krishsoni15/groundup-erp`](https://github.com/krishsoni15/groundup-erp) | RS256-secured workspace (`/login`, `/dashboard/*`, 33-table Convex backend, R2 vault, vector PDFs) | [groundup-erp.vercel.app](https://groundup-erp.vercel.app/) |
+| **Public Website &amp; Guest Sandbox** | Open Public Repo (`krishsoni15/GroundUp`) | Product showcase, 60s launch film, ROI calculator, demo booking, &amp; read-only `/guest` explorer | [groundup-landing.vercel.app](https://groundup-landing.vercel.app/) |
+| **Workspace ERP Portal** | Invite-Only Private App | Authorized production login &amp; site-to-finance portal for onboarded company teams | [groundup-erp.vercel.app](https://groundup-erp.vercel.app/) |
 
 ---
 
@@ -37,7 +37,9 @@
 
 ---
 
-## Why GroundUp?
+## Overview
+
+Public marketing website and interactive read-only product showcase for **GroundUp** — Construction Procurement, BOQ Budget Control &amp; Site Operations OS.
 
 | Traditional Site Workflow | With GroundUp OS |
 | :--- | :--- |
