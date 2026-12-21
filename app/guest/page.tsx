@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -19,6 +19,7 @@ import {
   Users,
   ScrollText,
   ShieldCheck,
+  Shield,
   ChevronDown,
   ChevronRight,
   ChevronLeft,
@@ -36,28 +37,47 @@ import {
   LogOut,
   Menu,
   X,
+  Check,
+  CheckCheck,
+  CheckCircle,
   CheckCircle2,
   ClipboardList,
   Receipt,
   Sparkles,
   Bell,
   MessageSquare,
+  MessageCircle,
   StickyNote,
+  ListTodo,
   Sun,
   Moon,
+  Monitor,
+  Palette,
   Table2,
   LayoutGrid,
   Filter,
   Plus,
   Download,
+  ArrowLeft,
   ArrowDown,
   ArrowUp,
   Send,
   Bot,
+  User,
+  Settings,
+  Maximize,
+  Phone,
+  MapPin,
+  Camera,
+  Pen,
+  Info,
+  Paperclip,
+  Image as ImageIcon,
 } from "lucide-react";
 import { GroundUpLogo } from "@/components/brand/groundup-logo";
 import {
   GUEST_PERSONAS,
+  GUEST_PERSONA_DETAILS,
   GUEST_PROJECTS,
   GUEST_FOLLOWUPS,
   GUEST_CC_ROWS,
@@ -72,8 +92,18 @@ import {
   GUEST_USER_ROWS,
   GUEST_REPORT_ROWS,
   GUEST_LOG_ROWS,
+  GUEST_CHAT_CONTACTS,
+  GUEST_CHAT_THREADS,
+  GUEST_INITIAL_NOTIFICATIONS,
+  GUEST_INITIAL_STICKY_NOTES,
+  GUEST_THEME_PRESETS,
   type GuestModule,
   type GuestRole,
+  type GuestBrandTheme,
+  type GuestChatContact,
+  type GuestChatMessage,
+  type GuestNotificationItem,
+  type GuestStickyNoteItem,
 } from "@/lib/guest-demo-data";
 
 type ChartRange = "7D" | "30D" | "ALL";
@@ -376,6 +406,58 @@ export default function GuestWorkspacePage() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  // Appearance & Brand Theme Customization State
+  const [colorMode, setColorMode] = useState<"system" | "dark" | "light">("light");
+  const [brandTheme, setBrandTheme] = useState<GuestBrandTheme>("groundup");
+
+  // Notifications State
+  const [notifications, setNotifications] = useState<GuestNotificationItem[]>(GUEST_INITIAL_NOTIFICATIONS);
+  const unreadNotifCount = notifications.filter((n) => !n.isRead).length;
+
+  // Sticky Notes Window State
+  const [stickyNotes, setStickyNotes] = useState<GuestStickyNoteItem[]>(GUEST_INITIAL_STICKY_NOTES);
+  const [notesTab, setNotesTab] = useState<"active" | "completed">("active");
+  const [notesSearch, setNotesSearch] = useState("");
+  const [notesPriority, setNotesPriority] = useState<"all" | "high" | "medium" | "low">("all");
+
+  // Team Chat Window State (1:1 ChatWindow + ConversationList + MessageList parity)
+  const [chatView, setChatView] = useState<"conversations" | "chat">("conversations");
+  const [chatSearch, setChatSearch] = useState("");
+  const [selectedChatUser, setSelectedChatUser] = useState<GuestChatContact | null>(null);
+  const [chatThreads, setChatThreads] = useState<Record<string, GuestChatMessage[]>>(GUEST_CHAT_THREADS);
+  const [chatInput, setChatInput] = useState("");
+  const [chatProfileModalOpen, setChatProfileModalOpen] = useState(false);
+
+  // Profile Tabs & Sample Toast
+  const [profileTab, setProfileTab] = useState<"personal" | "security">("personal");
+  const [profileEditing, setProfileEditing] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    fullName: "Aarav Singhania",
+    phone: "+91 98250 10001",
+    address: "402 Corporate House, Prahlad Nagar, Ahmedabad 380015",
+  });
+  const [guestBannerToast, setGuestBannerToast] = useState<string | null>(null);
+
+  const showGuestToast = (msg: string) => {
+    setGuestBannerToast(msg);
+    setTimeout(() => setGuestBannerToast(null), 3200);
+  };
+
+  useEffect(() => {
+    const html = document.documentElement;
+    GUEST_THEME_PRESETS.forEach((t) => html.classList.remove(`theme-${t.id}`));
+    html.classList.add(`theme-${brandTheme}`);
+  }, [brandTheme]);
+
+  useEffect(() => {
+    if (colorMode === "dark") setDarkMode(true);
+    else if (colorMode === "light") setDarkMode(false);
+    else setDarkMode(window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false);
+  }, [colorMode]);
+
+  const activeThemePreset = GUEST_THEME_PRESETS.find((t) => t.id === brandTheme) ?? GUEST_THEME_PRESETS[0];
 
   const aiStarterPrompts = [
     "Show pending POs over ₹5L",
@@ -412,12 +494,69 @@ export default function GuestWorkspacePage() {
   };
 
   const activePersona = GUEST_PERSONAS.find((p) => p.role === guestRole) ?? GUEST_PERSONAS[0];
+  const activePersonaDetails = GUEST_PERSONA_DETAILS[guestRole];
   const chart = CHART_DATASETS[chartRange];
 
   const handleRoleChange = (r: GuestRole) => {
     setGuestRole(r);
     const persona = GUEST_PERSONAS.find((p) => p.role === r);
+    const details = GUEST_PERSONA_DETAILS[r];
     if (persona) setActivePage(persona.defaultModule);
+    if (persona && details) {
+      setProfileForm({
+        fullName: persona.name,
+        phone: details.phone,
+        address: details.address,
+      });
+      setProfileEditing(false);
+    }
+  };
+
+  const handleOpenChatContact = (contact: GuestChatContact) => {
+    setSelectedChatUser(contact);
+    setChatView("chat");
+    setChatThreads((prev) => ({
+      ...prev,
+      [contact.id]: (prev[contact.id] ?? []).map((m) => ({ ...m, isRead: true })),
+    }));
+  };
+
+  const handleSendChat = () => {
+    const trimmed = chatInput.trim();
+    if (!trimmed || !selectedChatUser) return;
+    setChatInput("");
+    const userId = selectedChatUser.id;
+    const nowTime = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    setChatThreads((prev) => ({
+      ...prev,
+      [userId]: [
+        ...(prev[userId] ?? []),
+        {
+          id: `me-${Date.now()}`,
+          senderId: "me",
+          content: trimmed,
+          time: nowTime,
+          dateGroup: "Today",
+          isRead: true,
+        },
+      ],
+    }));
+    setTimeout(() => {
+      setChatThreads((prev) => ({
+        ...prev,
+        [userId]: [
+          ...(prev[userId] ?? []),
+          {
+            id: `reply-${Date.now()}`,
+            senderId: userId,
+            content: "Received in Guest Mode preview — in production, this syncs in real time via Convex.",
+            time: nowTime,
+            dateGroup: "Today",
+            isRead: true,
+          },
+        ],
+      }));
+    }, 650);
   };
 
   const sidebarGroups: {
@@ -804,71 +943,210 @@ export default function GuestWorkspacePage() {
 
                 <button
                   type="button"
-                  onClick={() => { setNotifOpen((o) => !o); setNotesOpen(false); }}
+                  onClick={() => { setNotifOpen((o) => !o); setUserMenuOpen(false); }}
                   className="relative h-8 w-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   aria-label="Notifications"
                 >
                   <Bell className="h-4 w-4" />
-                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#F97316]" />
+                  {unreadNotifCount > 0 && (
+                    <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-600 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
+                  )}
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => { setNotesOpen((o) => !o); setNotifOpen(false); }}
-                  className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  onClick={() => { setNotesOpen(true); setChatOpen(false); setNotifOpen(false); setUserMenuOpen(false); }}
+                  className="relative h-8 w-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   aria-label="Sticky Notes"
                 >
                   <StickyNote className="h-4 w-4" />
+                  {stickyNotes.filter((n) => !n.completed).length > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center">
+                      {stickyNotes.filter((n) => !n.completed).length}
+                    </span>
+                  )}
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => { setChatOpen(true); setNotifOpen(false); setNotesOpen(false); }}
-                  className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  onClick={() => { setChatOpen(true); setNotesOpen(false); setNotifOpen(false); setUserMenuOpen(false); }}
+                  className="relative h-8 w-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   aria-label="Team Chat"
                 >
                   <MessageSquare className="h-4 w-4" />
+                  {GUEST_CHAT_CONTACTS.reduce((sum, c) => sum + c.unreadCount, 0) > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full bg-[#F97316] text-white text-[9px] font-bold flex items-center justify-center">
+                      {Object.values(chatThreads).flat().filter((m) => !m.isRead && m.senderId !== "me").length || ""}
+                    </span>
+                  )}
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setDarkMode((d) => !d)}
+                  onClick={() => setColorMode(darkMode ? "light" : "dark")}
                   className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   aria-label="Toggle theme"
                 >
                   {darkMode ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
                 </button>
 
-                <div className="flex items-center gap-2 pl-2 ml-1 border-l border-slate-200 dark:border-slate-700">
-                  <div className="h-7 w-7 rounded-full bg-[#F97316]/15 text-[#F97316] font-bold text-[11px] flex items-center justify-center">
-                    {activePersona.initials}
-                  </div>
-                  <span className="hidden xl:inline text-xs font-semibold">{activePersona.name}</span>
+                {/* Real UserMenu Button + Dropdown (mirrors components/layout/user-menu.tsx) */}
+                <div className="relative pl-1.5 ml-1 border-l border-slate-200 dark:border-slate-700">
+                  <button
+                    type="button"
+                    onClick={() => { setUserMenuOpen((o) => !o); setNotifOpen(false); }}
+                    className="h-9 gap-2 rounded-full pl-1.5 pr-2.5 flex items-center hover:bg-primary/10 hover:text-primary transition-all cursor-pointer"
+                  >
+                    <div className="relative">
+                      <div className="h-7 w-7 rounded-full bg-primary/15 border-2 border-primary/20 text-primary font-bold text-[11px] flex items-center justify-center">
+                        {activePersona.initials}
+                      </div>
+                      <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-white dark:ring-slate-900 shadow-[0_0_8px_rgba(34,197,94,0.4)]" />
+                    </div>
+                    <span className="hidden md:inline-block text-xs font-semibold max-w-[120px] truncate">{activePersona.name}</span>
+                    <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                  </button>
+
+                  {userMenuOpen && (
+                    <div className="absolute right-0 top-11 w-64 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-700 shadow-2xl p-1.5 z-50 text-left">
+                      <div className="px-2.5 py-2.5 space-y-2 border-b border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center gap-3">
+                          <div className="relative shrink-0">
+                            <div className="h-11 w-11 rounded-full bg-primary/15 border-2 border-primary/20 text-primary font-bold text-sm flex items-center justify-center">
+                              {activePersona.initials}
+                            </div>
+                            <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 ring-2 ring-white dark:ring-slate-900" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold leading-none truncate">{activePersona.name}</p>
+                            <p className="text-xs text-slate-500 mt-1 truncate">@{activePersonaDetails.username}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 px-2 py-1.5 bg-primary/10 rounded-md">
+                          <Shield className="h-3.5 w-3.5 text-primary" />
+                          <span className="text-xs font-medium text-primary">{guestRole}</span>
+                        </div>
+                      </div>
+
+                      <div className="px-2.5 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 text-xs text-slate-500">
+                        <Phone className="h-3.5 w-3.5 shrink-0" />
+                        <span>{activePersonaDetails.phone}</span>
+                      </div>
+
+                      <div className="py-1 space-y-0.5 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => { switchPage("My Profile"); setUserMenuOpen(false); }}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer font-medium"
+                        >
+                          <User className="h-4 w-4" />
+                          <span>My Profile</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { switchPage("Settings"); setUserMenuOpen(false); }}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer font-medium"
+                        >
+                          <Settings className="h-4 w-4" />
+                          <span>Settings</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setAiPanelOpen(true); setUserMenuOpen(false); }}
+                          className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Sparkles className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                            <span className="bg-gradient-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent font-medium">
+                              AI Data Assistant
+                            </span>
+                          </span>
+                          <span className="bg-gradient-to-r from-purple-500 to-blue-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+                            New
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!document.fullscreenElement) {
+                              document.documentElement.requestFullscreen().catch(() => {});
+                            } else {
+                              document.exitFullscreen().catch(() => {});
+                            }
+                            setUserMenuOpen(false);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer font-medium"
+                        >
+                          <Maximize className="h-4 w-4" />
+                          <span>Full Screen</span>
+                        </button>
+                      </div>
+
+                      <div className="pt-1 border-t border-slate-100 dark:border-slate-800">
+                        <Link
+                          href="/"
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-medium transition-colors"
+                        >
+                          <LogOut className="h-4 w-4" />
+                          <span>Exit Guest Mode</span>
+                        </Link>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
+                {/* Real NotificationBell Popover (mirrors components/notifications/notification-bell.tsx) */}
                 {notifOpen && (
-                  <div className="absolute right-12 top-11 w-72 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-4 space-y-2.5 text-left z-50">
-                    <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                      <span className="text-xs font-bold">Notifications (Sample)</span>
-                      <button type="button" onClick={() => setNotifOpen(false)} className="text-slate-400 cursor-pointer"><X className="h-3.5 w-3.5" /></button>
+                  <div className="absolute right-12 top-12 w-80 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden text-left z-50">
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+                      <h4 className="text-sm font-semibold">Notifications</h4>
+                      <div className="flex items-center gap-2">
+                        {unreadNotifCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })))}
+                            className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                          >
+                            Mark all read
+                          </button>
+                        )}
+                        <button type="button" onClick={() => setNotifOpen(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
-                    <div className="space-y-2 text-[11px]">
-                      <div className="p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30"><strong>PO-DEMO-4829</strong> dispatched for Crestline Sky Residences</div>
-                      <div className="p-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30"><strong>GRN-2026-0718</strong> verified 800/800 OPC Cement bags</div>
-                      <div className="p-2.5 rounded-xl bg-rose-50/80 dark:bg-rose-950/30"><strong>Low Stock:</strong> Dr. Fixit LW+ at Horizon Plaza (45 L left)</div>
-                    </div>
-                  </div>
-                )}
-
-                {notesOpen && (
-                  <div className="absolute right-6 top-11 w-72 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-4 space-y-2.5 text-left z-50">
-                    <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                      <span className="text-xs font-bold">Sticky Notes (Read-Only)</span>
-                      <button type="button" onClick={() => setNotesOpen(false)} className="text-slate-400 cursor-pointer"><X className="h-3.5 w-3.5" /></button>
-                    </div>
-                    <div className="p-3 rounded-xl bg-amber-100/70 dark:bg-amber-950/40 border border-amber-200 text-[11px] space-y-1">
-                      <p className="font-bold">Verify TMT Weighbridge Slip</p>
-                      <p className="opacity-80">Linked to PO-DEMO-4829 · Due today 4:00 PM</p>
+                    <div className="max-h-[300px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                      {notifications.map((n) => (
+                        <div
+                          key={n.id}
+                          onClick={() => {
+                            setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
+                            switchPage(n.targetModule);
+                            setNotifOpen(false);
+                          }}
+                          className={`flex gap-3 p-3.5 relative cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${
+                            !n.isRead ? "bg-slate-50/80 dark:bg-slate-800/30" : ""
+                          }`}
+                        >
+                          {!n.isRead && <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary" />}
+                          <div className="mt-0.5 shrink-0">
+                            {n.type === "assignment" && <StickyNote className="h-4 w-4 text-blue-500" />}
+                            {n.type === "success" && <CheckCircle className="h-4 w-4 text-emerald-500" />}
+                            {n.type === "warning" && <AlertTriangle className="h-4 w-4 text-amber-500" />}
+                            {n.type === "info" && <Info className="h-4 w-4 text-slate-400" />}
+                          </div>
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className={`text-xs leading-snug ${!n.isRead ? "font-semibold" : "font-medium"}`}>{n.title}</p>
+                              <span className="text-[10px] text-slate-400 shrink-0 tabular-nums">{n.timeAgo}</span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">{n.message}</p>
+                            {!n.isRead && (
+                              <span className="inline-block text-[10px] font-semibold text-primary">View in {n.targetModule} →</span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -1997,6 +2275,351 @@ export default function GuestWorkspacePage() {
                   </div>
                 </div>
               )}
+
+              {/* ============================================================
+                  16. MY PROFILE — exact ProfileContent 1:1
+                 ============================================================ */}
+              {activePage === "My Profile" && (
+                <div className="max-w-4xl mx-auto space-y-6 py-2">
+                  {/* Profile Header Cover Card */}
+                  <div className="rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-md">
+                    <div
+                      className="h-32"
+                      style={{
+                        background: `linear-gradient(to right, ${activeThemePreset.primary}30, ${activeThemePreset.primary}12, transparent)`,
+                      }}
+                    />
+                    <div className="p-6 relative">
+                      <div className="flex flex-col sm:flex-row items-center sm:items-end gap-6 -mt-16">
+                        <button
+                          type="button"
+                          onClick={() => setProfileEditing(true)}
+                          className="relative group cursor-pointer"
+                          title="Change profile photo (Preview)"
+                        >
+                          <div
+                            className="h-28 w-28 rounded-full border-4 border-white dark:border-slate-900 shadow-xl flex items-center justify-center text-3xl font-extrabold text-white transition-transform group-hover:scale-[1.02]"
+                            style={{ backgroundColor: activeThemePreset.primary }}
+                          >
+                            {activePersona.initials}
+                          </div>
+                          <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity border-4 border-white/20">
+                            <Camera className="h-7 w-7 text-white" />
+                          </div>
+                          <div className="absolute bottom-1.5 right-1.5 h-6 w-6 rounded-full border-2 border-white dark:border-slate-900 bg-green-500 flex items-center justify-center">
+                            <div className="h-2 w-2 bg-white rounded-full animate-pulse" />
+                          </div>
+                        </button>
+
+                        <div className="flex-1 text-center sm:text-left space-y-2 mb-1">
+                          <div>
+                            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">{profileForm.fullName}</h2>
+                            <p className="text-sm text-slate-500 font-medium">@{activePersonaDetails.username}</p>
+                          </div>
+                          <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+                              <Shield className="h-3.5 w-3.5" />
+                              {guestRole}
+                            </span>
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#0F172A] text-white dark:bg-emerald-600">
+                              Active Account
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500">Member since {activePersonaDetails.memberSince}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Personal Info & Security Tabs */}
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => setProfileTab("personal")}
+                        className={`py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                          profileTab === "personal" ? "bg-white dark:bg-slate-900 shadow-xs text-[#0F172A] dark:text-white" : "text-slate-600 dark:text-slate-400"
+                        }`}
+                      >
+                        <User className="h-4 w-4" /> Personal Info
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setProfileTab("security")}
+                        className={`py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                          profileTab === "security" ? "bg-white dark:bg-slate-900 shadow-xs text-[#0F172A] dark:text-white" : "text-slate-600 dark:text-slate-400"
+                        }`}
+                      >
+                        <Lock className="h-4 w-4" /> Security
+                      </button>
+                    </div>
+
+                    {profileTab === "personal" ? (
+                      <>
+                        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-xs">
+                          <div className="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+                            <div>
+                              <h3 className="text-base font-bold">Personal Information</h3>
+                              <p className="text-xs text-slate-500 mt-0.5">
+                                Update your personal details and profile photo to keep your account information current.
+                              </p>
+                            </div>
+                            {!profileEditing && (
+                              <button
+                                type="button"
+                                onClick={() => setProfileEditing(true)}
+                                className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                              >
+                                Edit Profile
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="space-y-4 text-xs">
+                            <div>
+                              <label className="font-semibold block mb-1.5">Username</label>
+                              <input
+                                type="text"
+                                disabled
+                                value={activePersonaDetails.username}
+                                className="w-full h-10 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500"
+                              />
+                              <p className="text-[11px] text-slate-400 mt-1">Username cannot be changed for security reasons</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              <div>
+                                <label className="font-semibold block mb-1.5">Full Name</label>
+                                <input
+                                  type="text"
+                                  readOnly={!profileEditing}
+                                  value={profileForm.fullName}
+                                  onChange={(e) => setProfileForm((f) => ({ ...f, fullName: e.target.value }))}
+                                  className="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
+                                />
+                              </div>
+                              <div>
+                                <label className="font-semibold block mb-1.5">Phone Number</label>
+                                <input
+                                  type="text"
+                                  readOnly={!profileEditing}
+                                  value={profileForm.phone}
+                                  onChange={(e) => setProfileForm((f) => ({ ...f, phone: e.target.value }))}
+                                  className="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
+                                />
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="font-semibold block mb-1.5">Site / Office Address</label>
+                              <div className="flex gap-2">
+                                <input
+                                  type="text"
+                                  readOnly={!profileEditing}
+                                  value={profileForm.address}
+                                  onChange={(e) => setProfileForm((f) => ({ ...f, address: e.target.value }))}
+                                  className="flex-1 h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
+                                />
+                                <a
+                                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(profileForm.address)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 inline-flex items-center gap-1.5 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0"
+                                >
+                                  <MapPin className="h-3.5 w-3.5 text-primary" /> Maps
+                                </a>
+                              </div>
+                            </div>
+
+                            {profileEditing && (
+                              <div className="flex items-center justify-end gap-2 pt-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setProfileEditing(false)}
+                                  className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setProfileEditing(false);
+                                    showGuestToast("Profile preview updated locally (Read-Only Guest Sandbox)");
+                                  }}
+                                  className="px-4 py-2 rounded-lg bg-primary text-primary-foreground font-semibold cursor-pointer"
+                                >
+                                  Save Changes
+                                </button>
+                              </div>
+                            )}
+                          </div>
+
+                          {guestRole !== "Manager" && (
+                            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 flex items-start gap-3">
+                              <Shield className="h-5 w-5 text-slate-400 mt-0.5 shrink-0" />
+                              <div>
+                                <p className="text-xs font-semibold">Profile Permissions</p>
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                  You can update your personal details and profile photo. Contact your administrator if you need to change your assigned role or site locations.
+                                </p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {guestRole === "Manager" && (
+                          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 shadow-xs">
+                            <div>
+                              <h3 className="text-base font-bold flex items-center gap-2">
+                                <Pen className="h-4 w-4 text-primary" /> Digital Signature
+                              </h3>
+                              <p className="text-xs text-slate-500 mt-0.5">Your signature will appear on approved Purchase Orders</p>
+                            </div>
+                            <div className="flex flex-col sm:flex-row items-center gap-4">
+                              <div className="flex-1 w-full border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/70 dark:bg-slate-800 p-5 flex items-center justify-center min-h-[84px]">
+                                <span className="font-serif italic text-2xl text-slate-700 dark:text-slate-200 tracking-wide select-none">
+                                  Aarav Singhania
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => showGuestToast("Signature upload is disabled in Read-Only Guest Mode.")}
+                                className="px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                              >
+                                <Pen className="h-3.5 w-3.5" /> Change Signature
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-xs">
+                        <div>
+                          <h3 className="text-base font-bold">{guestRole === "Manager" ? "Change Password" : "Security Settings"}</h3>
+                          <p className="text-xs text-slate-500 mt-0.5">Update your password regularly to keep your account secure.</p>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                          <div>
+                            <label className="font-semibold block mb-1.5">Current Password</label>
+                            <input type="password" readOnly value="••••••••••••" className="w-full h-10 px-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                          </div>
+                          <div>
+                            <label className="font-semibold block mb-1.5">New Password</label>
+                            <input type="password" placeholder="Minimum 8 chars" className="w-full h-10 px-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+                          </div>
+                          <div>
+                            <label className="font-semibold block mb-1.5">Confirm Password</label>
+                            <input type="password" placeholder="Re-enter password" className="w-full h-10 px-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+                          </div>
+                        </div>
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => showGuestToast("Password changes are locked in Read-Only Guest Mode.")}
+                            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold cursor-pointer"
+                          >
+                            Update Password
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* ============================================================
+                  17. SETTINGS — exact ThemeSettings 1:1 (Live Color Mode + 10 Palettes!)
+                 ============================================================ */}
+              {activePage === "Settings" && (
+                <div className="max-w-4xl mx-auto py-2">
+                  <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-6 shadow-xs">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-lg bg-primary/15 flex items-center justify-center">
+                        <Palette className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <h2 className="text-lg font-bold">Color Theme</h2>
+                        <p className="text-xs text-slate-500">Customize your interface appearance — live interactive preview</p>
+                      </div>
+                    </div>
+
+                    {/* Color Mode Selector */}
+                    <div>
+                      <h3 className="text-sm font-semibold mb-3">Color Mode</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {[
+                          { value: "system" as const, label: "System", icon: Monitor, description: "Adapts to your system preference" },
+                          { value: "dark" as const, label: "Dark", icon: Moon, description: "Always use dark mode" },
+                          { value: "light" as const, label: "Light", icon: Sun, description: "Always use light mode" },
+                        ].map((opt) => {
+                          const Icon = opt.icon;
+                          const isSelected = colorMode === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => setColorMode(opt.value)}
+                              className={`relative p-3 rounded-xl border-2 transition-all cursor-pointer flex items-center gap-3 ${
+                                isSelected ? "border-primary shadow-md bg-primary/5" : "border-slate-200 dark:border-slate-800 hover:border-primary/50"
+                              }`}
+                            >
+                              {isSelected && (
+                                <div className="absolute top-2 right-2 h-4 w-4 rounded-full bg-primary flex items-center justify-center">
+                                  <Check className="h-2.5 w-2.5 text-white" />
+                                </div>
+                              )}
+                              <div className={`h-8 w-8 rounded-md flex items-center justify-center shrink-0 ${isSelected ? "bg-primary/15 text-primary" : "bg-slate-100 dark:bg-slate-800 text-slate-500"}`}>
+                                <Icon className="h-4 w-4" />
+                              </div>
+                              <div className="text-left min-w-0">
+                                <p className="font-semibold text-sm">{opt.label}</p>
+                                <p className="text-xs text-slate-500 truncate">{opt.description}</p>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="border-t border-slate-200/70 dark:border-slate-800" />
+
+                    {/* 10 Brand Color Themes */}
+                    <div>
+                      <h3 className="text-sm font-semibold mb-3">Color Theme</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {GUEST_THEME_PRESETS.map((preset) => {
+                          const isSelected = brandTheme === preset.id;
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              onClick={() => {
+                                setBrandTheme(preset.id);
+                                showGuestToast(`Switched interface palette to ${preset.label}`);
+                              }}
+                              className={`relative p-3.5 rounded-xl border-2 transition-all cursor-pointer text-left hover:-translate-y-0.5 ${
+                                isSelected ? "border-primary shadow-md bg-primary/5" : "border-slate-200 dark:border-slate-800 hover:border-primary/50"
+                              }`}
+                            >
+                              {isSelected && (
+                                <div className="absolute top-2.5 right-2.5 h-5 w-5 rounded-full bg-primary flex items-center justify-center shadow-sm">
+                                  <Check className="h-3 w-3 text-white" />
+                                </div>
+                              )}
+                              <p className="font-semibold text-sm">{preset.label}</p>
+                              <p className="text-xs text-slate-500 line-clamp-1 mt-0.5 mb-3">{preset.description}</p>
+                              <div className="flex items-center gap-2">
+                                <span className="h-6 flex-1 rounded-md border border-black/10" style={{ backgroundColor: preset.primary }} />
+                                <span className="h-6 flex-1 rounded-md border border-black/10" style={{ backgroundColor: preset.accent }} />
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </main>
         </div>
@@ -2156,25 +2779,389 @@ export default function GuestWorkspacePage() {
           </div>
         )}
 
-        {/* TEAM CHAT DRAWER */}
-        {chatOpen && (
-          <div onClick={() => setChatOpen(false)} className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex justify-end">
-            <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md bg-white dark:bg-slate-900 h-full shadow-2xl p-6 flex flex-col justify-between text-left">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-                  <div className="flex items-center gap-2"><MessageSquare className="h-4 w-4 text-[#F97316]" /><h3 className="text-base font-bold">Site Team Chat (Sample)</h3></div>
-                  <button type="button" onClick={() => setChatOpen(false)} className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer"><X className="h-4 w-4" /></button>
+        {/* REAL RESIZABLE-STYLE STICKY NOTES DRAWER (mirrors components/sticky-notes/sticky-notes-window.tsx) */}
+        {notesOpen && (
+          <div onClick={() => setNotesOpen(false)} className="fixed inset-0 z-50 bg-slate-950/35 backdrop-blur-xs flex justify-end">
+            <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[440px] bg-white dark:bg-slate-900 h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col text-left">
+              <div className="px-4 py-3.5 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-9 w-9 rounded-lg bg-primary/15 flex items-center justify-center text-primary">
+                    <ListTodo className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold leading-none">Sticky Notes</h3>
+                    <p className="text-[11px] text-slate-500 mt-1">Task reminders &amp; PO follow-ups</p>
+                  </div>
                 </div>
-                <div className="space-y-3 text-xs">
-                  <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800"><p className="font-bold text-[#F97316]">Rohan Verma (Site Engineer)</p><p className="mt-1">Gate 2 truck GJ-18-ZZ-1190 arrived with 800 bags OPC 53 cement. Uploading GRN photo now.</p></div>
-                  <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200/70"><p className="font-bold">Kavya Nair (Purchase Officer)</p><p className="mt-1">PO-DEMO-4829 signed and sent to Crest Steel Agencies.</p></div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => showGuestToast("Creating new persistent sticky notes is disabled in Read-Only Guest Mode.")}
+                    className="h-8 px-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add
+                  </button>
+                  <button type="button" onClick={() => setNotesOpen(false)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
-                <span>Messaging disabled in Read-Only Guest Mode</span>
-                <button type="button" onClick={() => setChatOpen(false)} className="px-4 py-2 rounded-xl bg-[#0F172A] text-white font-bold cursor-pointer">Close</button>
+
+              <div className="p-3 border-b border-slate-100 dark:border-slate-800 space-y-2.5">
+                <div className="relative">
+                  <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    value={notesSearch}
+                    onChange={(e) => setNotesSearch(e.target.value)}
+                    placeholder="Search notes & checklists..."
+                    className="w-full h-9 pl-8 pr-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setNotesTab("active")}
+                      className={`px-3 py-1 rounded-md font-semibold cursor-pointer ${notesTab === "active" ? "bg-white dark:bg-slate-900 shadow-2xs" : "text-slate-500"}`}
+                    >
+                      Active ({stickyNotes.filter((n) => !n.completed).length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNotesTab("completed")}
+                      className={`px-3 py-1 rounded-md font-semibold cursor-pointer ${notesTab === "completed" ? "bg-white dark:bg-slate-900 shadow-2xs" : "text-slate-500"}`}
+                    >
+                      Completed ({stickyNotes.filter((n) => n.completed).length})
+                    </button>
+                  </div>
+                  <select
+                    value={notesPriority}
+                    onChange={(e) => setNotesPriority(e.target.value as any)}
+                    className="h-8 px-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-medium"
+                  >
+                    <option value="all">All Priorities</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+                {stickyNotes
+                  .filter((n) => (notesTab === "completed" ? n.completed : !n.completed))
+                  .filter((n) => notesPriority === "all" || n.priority === notesPriority)
+                  .filter((n) => !notesSearch || n.title.toLowerCase().includes(notesSearch.toLowerCase()) || n.content.toLowerCase().includes(notesSearch.toLowerCase()))
+                  .map((note) => {
+                    const cardCls =
+                      note.color === "amber"
+                        ? "bg-amber-50/90 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-800/50"
+                        : note.color === "blue"
+                        ? "bg-blue-50/90 dark:bg-blue-950/30 border-blue-200/80 dark:border-blue-800/50"
+                        : note.color === "rose"
+                        ? "bg-rose-50/90 dark:bg-rose-950/30 border-rose-200/80 dark:border-rose-800/50"
+                        : "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-800/50";
+                    return (
+                      <div key={note.id} className={`rounded-xl border p-3.5 space-y-2.5 ${cardCls}`}>
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-bold">{note.title}</p>
+                            <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">{note.content}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setStickyNotes((prev) => prev.map((x) => (x.id === note.id ? { ...x, completed: !x.completed } : x)))
+                            }
+                            className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 cursor-pointer ${
+                              note.completed ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-400 bg-white/70"
+                            }`}
+                            title="Toggle completion (Preview)"
+                          >
+                            {note.completed && <Check className="h-3 w-3" />}
+                          </button>
+                        </div>
+
+                        {note.checklist.length > 0 && (
+                          <div className="space-y-1 pt-1 border-t border-black/5 dark:border-white/5">
+                            {note.checklist.map((item) => (
+                              <label key={item.id} className="flex items-center gap-2 text-[11px] cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={item.done}
+                                  onChange={() =>
+                                    setStickyNotes((prev) =>
+                                      prev.map((x) =>
+                                        x.id === note.id
+                                          ? { ...x, checklist: x.checklist.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c)) }
+                                          : x
+                                      )
+                                    )
+                                  }
+                                  className="rounded border-slate-300"
+                                />
+                                <span className={item.done ? "line-through text-slate-400" : ""}>{item.text}</span>
+                              </label>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[10.5px] text-slate-500">
+                          <span className="font-medium">To: <strong>{note.assignee}</strong></span>
+                          <div className="flex items-center gap-1.5">
+                            {note.linkedRef && <span className="px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-800 font-mono font-semibold text-primary">{note.linkedRef}</span>}
+                            <span className="px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-800 font-semibold capitalize">{note.priority}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* REAL RESIZABLE-STYLE CHAT WINDOW DRAWER (mirrors components/chat/chat-window.tsx + conversation-list.tsx + message-list.tsx + message-input.tsx) */}
+        {chatOpen && (
+          <div onClick={() => setChatOpen(false)} className="fixed inset-0 z-50 bg-slate-950/35 backdrop-blur-xs flex justify-end">
+            <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[460px] bg-white dark:bg-slate-900 h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col text-left overflow-hidden">
+              {/* Chat Header */}
+              <div className="flex items-center gap-2.5 py-3.5 px-4 border-b border-slate-200/70 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shrink-0 shadow-xs">
+                {chatView === "chat" && (
+                  <button
+                    type="button"
+                    onClick={() => { setChatView("conversations"); setSelectedChatUser(null); setChatProfileModalOpen(false); }}
+                    className="h-8 w-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 cursor-pointer"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </button>
+                )}
+
+                <div className="flex-1 min-w-0">
+                  {chatView === "conversations" ? (
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-lg bg-primary/15 flex items-center justify-center">
+                        <MessageCircle className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold leading-none">Messages</h3>
+                        <p className="text-xs text-slate-500 mt-1">Chat with your team</p>
+                      </div>
+                    </div>
+                  ) : selectedChatUser ? (
+                    <button
+                      type="button"
+                      onClick={() => setChatProfileModalOpen(true)}
+                      className="flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl p-1.5 -m-1.5 transition-all text-left w-full group cursor-pointer"
+                    >
+                      <div className="h-10 w-10 rounded-full bg-primary/15 text-primary font-bold text-xs flex items-center justify-center shrink-0 ring-2 ring-white dark:ring-slate-900">
+                        {selectedChatUser.initials}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold text-sm truncate">{selectedChatUser.fullName}</p>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 font-medium shrink-0">
+                            {selectedChatUser.role}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <span className={`h-2 w-2 rounded-full ${selectedChatUser.isOnline ? "bg-green-500" : "bg-slate-400"}`} />
+                          <span className="text-xs text-slate-500">{selectedChatUser.isOnline ? "Online" : "Offline"}</span>
+                        </div>
+                      </div>
+                      <Info className="h-4 w-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-white shrink-0" />
+                    </button>
+                  ) : null}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setChatOpen(false)}
+                  className="h-8 w-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 cursor-pointer"
+                  aria-label="Close chat"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Conversation List View */}
+              {chatView === "conversations" && (
+                <div className="flex-1 flex flex-col overflow-hidden">
+                  <div className="p-3.5 border-b border-slate-100 dark:border-slate-800">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                      <input
+                        type="text"
+                        placeholder="Search by name or username..."
+                        value={chatSearch}
+                        onChange={(e) => setChatSearch(e.target.value)}
+                        className="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs focus:outline-none focus:border-primary"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
+                    {GUEST_CHAT_CONTACTS.filter(
+                      (c) =>
+                        !chatSearch ||
+                        c.fullName.toLowerCase().includes(chatSearch.toLowerCase()) ||
+                        c.username.toLowerCase().includes(chatSearch.toLowerCase()) ||
+                        c.role.toLowerCase().includes(chatSearch.toLowerCase())
+                    ).map((contact) => {
+                      const thread = chatThreads[contact.id] ?? [];
+                      const lastMsg = thread[thread.length - 1];
+                      const unread = thread.filter((m) => !m.isRead && m.senderId !== "me").length;
+                      return (
+                        <button
+                          key={contact.id}
+                          type="button"
+                          onClick={() => handleOpenChatContact(contact)}
+                          className="w-full flex items-start gap-3 p-3.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-slate-800/60 border border-transparent hover:border-slate-200/70 dark:hover:border-slate-700 transition-all text-left cursor-pointer"
+                        >
+                          <div className="relative shrink-0">
+                            <div className="h-11 w-11 rounded-full bg-primary/15 text-primary font-bold text-sm flex items-center justify-center ring-2 ring-white dark:ring-slate-900">
+                              {contact.initials}
+                            </div>
+                            <span
+                              className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-white dark:ring-slate-900 ${
+                                contact.isOnline ? "bg-green-500" : "bg-slate-400"
+                              }`}
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2 mb-1">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <p className="font-semibold text-sm truncate">{contact.fullName}</p>
+                                <span className="shrink-0 text-[10px] px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 font-medium">
+                                  {contact.role}
+                                </span>
+                              </div>
+                              <span className="text-[11px] text-slate-400 shrink-0">{lastMsg?.time || contact.lastMessageAt}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                {lastMsg?.content || contact.lastMessage}
+                              </p>
+                              {unread > 0 && (
+                                <span className="shrink-0 h-5 min-w-5 px-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
+                                  {unread}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Active Message View */}
+              {chatView === "chat" && selectedChatUser && (
+                <div className="flex-1 flex flex-col overflow-hidden">
+                  <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50 dark:bg-slate-950/40">
+                    <div className="flex justify-center">
+                      <span className="px-3 py-1 rounded-full bg-slate-200/80 dark:bg-slate-800 text-[10.5px] font-semibold text-slate-500">
+                        {chatThreads[selectedChatUser.id]?.[0]?.dateGroup || "Today"}
+                      </span>
+                    </div>
+
+                    {(chatThreads[selectedChatUser.id] ?? []).map((msg) => {
+                      const isMine = msg.senderId === "me";
+                      return (
+                        <div key={msg.id} className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}>
+                          <div
+                            className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-2xs space-y-1.5 ${
+                              isMine
+                                ? "bg-primary text-primary-foreground rounded-br-sm"
+                                : "bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 rounded-bl-sm"
+                            }`}
+                          >
+                            {msg.attachmentLabel && (
+                              <div className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium flex items-center gap-1.5 ${isMine ? "bg-white/15" : "bg-slate-100 dark:bg-slate-900"}`}>
+                                <FileText className="h-3.5 w-3.5 shrink-0" />
+                                <span>{msg.attachmentLabel}</span>
+                              </div>
+                            )}
+                            {msg.locationLabel && (
+                              <div className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium flex items-center gap-1.5 ${isMine ? "bg-white/15" : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"}`}>
+                                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                                <span>{msg.locationLabel}</span>
+                              </div>
+                            )}
+                            <p>{msg.content}</p>
+                            <div className={`flex items-center justify-end gap-1 text-[10px] ${isMine ? "text-white/80" : "text-slate-400"}`}>
+                              <span>{msg.time}</span>
+                              {isMine && <CheckCheck className="h-3 w-3" />}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Interactive MessageInput */}
+                  <div className="p-3 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => showGuestToast("Photo / PDF / Location sharing triggers live R2 uploads in production.")}
+                      className="h-9 w-9 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 hover:text-primary shrink-0 cursor-pointer"
+                      title="Attach photo, document, or site location"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                    <input
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") handleSendChat(); }}
+                      placeholder="Type a message..."
+                      className="flex-1 h-9 px-3.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-xs focus:outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSendChat}
+                      disabled={!chatInput.trim()}
+                      className="h-9 w-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center disabled:opacity-40 shrink-0 cursor-pointer"
+                      aria-label="Send message"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Contact Profile Info Overlay */}
+              {chatProfileModalOpen && selectedChatUser && (
+                <div onClick={() => setChatProfileModalOpen(false)} className="absolute inset-0 bg-slate-950/45 backdrop-blur-xs flex items-center justify-center p-4 z-10">
+                  <div onClick={(e) => e.stopPropagation()} className="w-full max-w-xs rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4 text-left">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="h-12 w-12 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center">{selectedChatUser.initials}</div>
+                        <div>
+                          <p className="font-bold text-sm">{selectedChatUser.fullName}</p>
+                          <p className="text-xs text-slate-500">@{selectedChatUser.username}</p>
+                        </div>
+                      </div>
+                      <button type="button" onClick={() => setChatProfileModalOpen(false)} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="space-y-2 text-xs border-t border-slate-100 dark:border-slate-800 pt-3">
+                      <div className="flex justify-between"><span className="text-slate-400">Role</span><span className="font-semibold">{selectedChatUser.role}</span></div>
+                      <div className="flex justify-between"><span className="text-slate-400">Phone</span><span className="font-mono">{selectedChatUser.phone}</span></div>
+                      <div className="flex justify-between gap-2"><span className="text-slate-400 shrink-0">Sites</span><span className="text-right font-medium">{selectedChatUser.sites}</span></div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* NON-BLOCKING SANDBOX TOAST */}
+        {guestBannerToast && (
+          <div className="fixed bottom-6 left-6 z-[60] max-w-sm rounded-xl bg-[#0F172A] text-white px-4 py-3 text-xs font-medium shadow-2xl border border-slate-700 flex items-center gap-2.5">
+            <CheckCircle2 className="h-4 w-4 text-[#F97316] shrink-0" />
+            <span>{guestBannerToast}</span>
           </div>
         )}
       </div>

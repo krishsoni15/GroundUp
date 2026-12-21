@@ -13,7 +13,9 @@ export type GuestModule =
   | "Vouchers"
   | "User Management"
   | "Daily Reports"
-  | "Logs";
+  | "Logs"
+  | "My Profile"
+  | "Settings";
 
 export type GuestRole = "Manager" | "Site Engineer" | "Purchase Officer" | "Accounting";
 
@@ -241,4 +243,360 @@ export const GUEST_LOG_ROWS = [
   { time: "20 Dec 26 · 09:58 AM", user: "Aarav Singhania", role: "manager", reqNo: "PO-4829", content: "Digitally signed Purchase Order PO-DEMO-4829 for Crest Steel Agencies (₹9,82,940).", status: "approved" },
   { time: "20 Dec 26 · 09:15 AM", user: "Kavya Nair", role: "purchase_officer", reqNo: "REQ-1051", content: "Submitted 3-vendor Cost Comparison CC-405 recommending Crest Steel (L1).", status: "cc_pending" },
   { time: "19 Dec 26 · 06:20 PM", user: "Aarav Singhania", role: "manager", reqNo: "SYSTEM", content: "Logged into GroundUp ERP workspace via RS256 session.", status: "login" },
+];
+
+
+export const GUEST_PERSONA_DETAILS: Record<
+  GuestRole,
+  { username: string; phone: string; address: string; memberSince: string; email: string; sites: string }
+> = {
+  Manager: {
+    username: "aarav.mgr",
+    phone: "+91 98250 10001",
+    address: "402 Corporate House, Prahlad Nagar, Ahmedabad 380015",
+    memberSince: "01/07/2026",
+    email: "aarav@apexgroup.demo",
+    sites: "All 4 Projects",
+  },
+  "Site Engineer": {
+    username: "rohan.site",
+    phone: "+91 98250 10002",
+    address: "Site Office Gate-2, Sector 14, Gandhinagar 382016",
+    memberSince: "05/07/2026",
+    email: "rohan@apexgroup.demo",
+    sites: "Crestline, Orion Hub",
+  },
+  "Purchase Officer": {
+    username: "kavya.po",
+    phone: "+91 98250 10003",
+    address: "308 Procurement Wing, SG Highway, Ahmedabad 380054",
+    memberSince: "08/07/2026",
+    email: "kavya@apexgroup.demo",
+    sites: "All 4 Projects",
+  },
+  Accounting: {
+    username: "siddharth.fin",
+    phone: "+91 98250 10004",
+    address: "401 Finance Floor, Prahlad Nagar, Ahmedabad 380015",
+    memberSince: "12/07/2026",
+    email: "siddharth@apexgroup.demo",
+    sites: "All 4 Projects",
+  },
+};
+
+export interface GuestChatContact {
+  id: string;
+  fullName: string;
+  username: string;
+  role: string;
+  initials: string;
+  isOnline: boolean;
+  lastMessage: string;
+  lastMessageAt: string;
+  unreadCount: number;
+  phone: string;
+  sites: string;
+}
+
+export interface GuestChatMessage {
+  id: string;
+  senderId: string;
+  content: string;
+  time: string;
+  dateGroup: "Today" | "Yesterday";
+  isRead: boolean;
+  locationLabel?: string;
+  attachmentLabel?: string;
+}
+
+export const GUEST_CHAT_CONTACTS: GuestChatContact[] = [
+  {
+    id: "u-rohan",
+    fullName: "Rohan Verma",
+    username: "rohan.site",
+    role: "Site Engineer",
+    initials: "RV",
+    isOnline: true,
+    lastMessage: "Gate 2 truck GJ-18-ZZ-1190 arrived with 800 bags OPC 53 cement.",
+    lastMessageAt: "10:42 AM",
+    unreadCount: 2,
+    phone: "+91 98250 10002",
+    sites: "Crestline Sky Residences · Orion Hub",
+  },
+  {
+    id: "u-kavya",
+    fullName: "Kavya Nair",
+    username: "kavya.po",
+    role: "Purchase Officer",
+    initials: "KN",
+    isOnline: true,
+    lastMessage: "PO-DEMO-4829 signed and sent to Crest Steel Agencies.",
+    lastMessageAt: "9:58 AM",
+    unreadCount: 1,
+    phone: "+91 98250 10003",
+    sites: "All 4 Projects",
+  },
+  {
+    id: "u-siddharth",
+    fullName: "Siddharth Rao",
+    username: "siddharth.fin",
+    role: "Accounting",
+    initials: "SR",
+    isOnline: false,
+    lastMessage: "Matched 3 GRN invoices & queued VOUCH-0154 for release.",
+    lastMessageAt: "Yesterday",
+    unreadCount: 0,
+    phone: "+91 98250 10004",
+    sites: "All 4 Projects",
+  },
+  {
+    id: "u-vikram",
+    fullName: "Vikram Patel",
+    username: "vikram.site2",
+    role: "Site Engineer",
+    initials: "VP",
+    isOnline: true,
+    lastMessage: "Need Dr. Fixit LW+ 200L replenishment at Horizon Plaza.",
+    lastMessageAt: "Yesterday",
+    unreadCount: 0,
+    phone: "+91 98250 10019",
+    sites: "Horizon Commercial Plaza",
+  },
+];
+
+export const GUEST_CHAT_THREADS: Record<string, GuestChatMessage[]> = {
+  "u-rohan": [
+    {
+      id: "m-1",
+      senderId: "u-rohan",
+      content: "Good morning sir, Crestline Slab 4 rebar cage inspection is complete.",
+      time: "9:18 AM",
+      dateGroup: "Today",
+      isRead: true,
+    },
+    {
+      id: "m-2",
+      senderId: "me",
+      content: "Great! Please log the weighbridge slip as soon as the TMT truck reaches Gate 2.",
+      time: "9:24 AM",
+      dateGroup: "Today",
+      isRead: true,
+    },
+    {
+      id: "m-3",
+      senderId: "u-rohan",
+      content: "Gate 2 truck GJ-18-ZZ-1190 arrived with 800 bags OPC 53 cement. Uploading GRN photo now.",
+      time: "10:42 AM",
+      dateGroup: "Today",
+      isRead: false,
+      locationLabel: "Gate 2 · Sector 14, Gandhinagar",
+    },
+  ],
+  "u-kavya": [
+    {
+      id: "k-1",
+      senderId: "u-kavya",
+      content: "CC-405 has all 3 vendor quotes for 16mm TMT ready for your approval.",
+      time: "9:15 AM",
+      dateGroup: "Today",
+      isRead: true,
+      attachmentLabel: "CC-405 · 3 Vendor Matrix PDF",
+    },
+    {
+      id: "k-2",
+      senderId: "me",
+      content: "Approved L1 (Crest Steel Agencies). Issue PO-DEMO-4829.",
+      time: "9:40 AM",
+      dateGroup: "Today",
+      isRead: true,
+    },
+    {
+      id: "k-3",
+      senderId: "u-kavya",
+      content: "PO-DEMO-4829 signed and sent to Crest Steel Agencies.",
+      time: "9:58 AM",
+      dateGroup: "Today",
+      isRead: false,
+    },
+  ],
+  "u-siddharth": [
+    {
+      id: "s-1",
+      senderId: "u-siddharth",
+      content: "Matched 3 GRN invoices & queued VOUCH-0154 for release.",
+      time: "5:45 PM",
+      dateGroup: "Yesterday",
+      isRead: true,
+      attachmentLabel: "VOUCH-0154 · ₹4,85,000",
+    },
+  ],
+  "u-vikram": [
+    {
+      id: "v-1",
+      senderId: "u-vikram",
+      content: "Need Dr. Fixit LW+ 200L replenishment at Horizon Plaza — only 45L left in store.",
+      time: "4:10 PM",
+      dateGroup: "Yesterday",
+      isRead: true,
+    },
+  ],
+};
+
+export interface GuestNotificationItem {
+  id: string;
+  type: "assignment" | "success" | "warning" | "info";
+  title: string;
+  message: string;
+  timeAgo: string;
+  isRead: boolean;
+  targetModule: GuestModule;
+}
+
+export const GUEST_INITIAL_NOTIFICATIONS: GuestNotificationItem[] = [
+  {
+    id: "n-1",
+    type: "assignment",
+    title: "Cost Comparison Ready",
+    message: "CC-405 (16mm TMT 18 MT) awaits manager approval on Crestline Sky Residences.",
+    timeAgo: "12m ago",
+    isRead: false,
+    targetModule: "RFQs & CC",
+  },
+  {
+    id: "n-2",
+    type: "success",
+    title: "GRN-2026-0718 Verified",
+    message: "Rohan Verma verified 800/800 OPC 53 Cement bags at Orion Hub Gate 2.",
+    timeAgo: "45m ago",
+    isRead: false,
+    targetModule: "GRN",
+  },
+  {
+    id: "n-3",
+    type: "warning",
+    title: "Low Stock Threshold Alert",
+    message: "Dr. Fixit Waterproof LW+ at Horizon Plaza dropped to 45 Liters.",
+    timeAgo: "2h ago",
+    isRead: false,
+    targetModule: "Inventory",
+  },
+  {
+    id: "n-4",
+    type: "info",
+    title: "PO-DEMO-4829 Dispatched",
+    message: "Digital signed GST PO sent to Crest Steel Agencies via WhatsApp & Email.",
+    timeAgo: "Yesterday",
+    isRead: true,
+    targetModule: "Purchase Order",
+  },
+];
+
+export interface GuestStickyNoteItem {
+  id: string;
+  title: string;
+  content: string;
+  color: "amber" | "blue" | "emerald" | "rose";
+  priority: "high" | "medium" | "low";
+  dateGroup: "Today" | "Tomorrow";
+  dueTime: string;
+  completed: boolean;
+  assignee: string;
+  creator: string;
+  linkedRef?: string;
+  checklist: { id: string; text: string; done: boolean }[];
+}
+
+export const GUEST_INITIAL_STICKY_NOTES: GuestStickyNoteItem[] = [
+  {
+    id: "sn-1",
+    title: "Verify TMT Weighbridge Slip",
+    content: "Cross-check 14 MT Fe-550D tare weight before releasing GRN-2026-0718 payment.",
+    color: "amber",
+    priority: "high",
+    dateGroup: "Today",
+    dueTime: "Today, 4:00 PM",
+    completed: false,
+    assignee: "Rohan Verma",
+    creator: "Aarav Singhania",
+    linkedRef: "PO-DEMO-4829",
+    checklist: [
+      { id: "c1", text: "Match net MT weight on gate slip", done: true },
+      { id: "c2", text: "Upload lorry rear-view photo", done: false },
+    ],
+  },
+  {
+    id: "sn-2",
+    title: "Approve 3-Vendor Cement RFQ",
+    content: "Compare freight landed cost between Narmada Cement Works and UltraTech distributor.",
+    color: "blue",
+    priority: "high",
+    dateGroup: "Today",
+    dueTime: "Today, 6:30 PM",
+    completed: false,
+    assignee: "Aarav Singhania",
+    creator: "Kavya Nair",
+    linkedRef: "REQ-1051",
+    checklist: [
+      { id: "c3", text: "Verify 15-day credit terms", done: false },
+    ],
+  },
+  {
+    id: "sn-3",
+    title: "Replenish Horizon Plaza Chemical Stock",
+    content: "Raise 200L Dr. Fixit LW+ replenishment indent before Wing B waterproofing starts.",
+    color: "rose",
+    priority: "medium",
+    dateGroup: "Tomorrow",
+    dueTime: "Tomorrow, 11:00 AM",
+    completed: false,
+    assignee: "Kavya Nair",
+    creator: "Aarav Singhania",
+    linkedRef: "INV-LW+",
+    checklist: [],
+  },
+  {
+    id: "sn-4",
+    title: "Reconcile VOUCH-0153 NEFT Ref",
+    content: "Verified NEFT UTR against Alpha Formwork RA Bill #4 ledger.",
+    color: "emerald",
+    priority: "low",
+    dateGroup: "Today",
+    dueTime: "Completed",
+    completed: true,
+    assignee: "Siddharth Rao",
+    creator: "Aarav Singhania",
+    linkedRef: "VOUCH-0153",
+    checklist: [{ id: "c4", text: "Attach bank advice PDF", done: true }],
+  },
+];
+
+export type GuestBrandTheme =
+  | "groundup"
+  | "ocean"
+  | "forest"
+  | "amber"
+  | "slate"
+  | "purple"
+  | "dark"
+  | "red"
+  | "blossom"
+  | "notion";
+
+export const GUEST_THEME_PRESETS: {
+  id: GuestBrandTheme;
+  label: string;
+  primary: string;
+  accent: string;
+  description: string;
+}[] = [
+  { id: "groundup", label: "GroundUp Amber", primary: "#B45309", accent: "#FEF3C7", description: "Earthy amber and warm stone (GroundUp default)" },
+  { id: "ocean", label: "Ocean Teal", primary: "#0891B2", accent: "#06B6D4", description: "Refreshing teal and cyan tones" },
+  { id: "forest", label: "Forest Green", primary: "#059669", accent: "#10B981", description: "Professional green palette" },
+  { id: "amber", label: "Amber Gold", primary: "#D97706", accent: "#FBBF24", description: "Warm and luxurious gold theme" },
+  { id: "slate", label: "Slate Professional", primary: "#475569", accent: "#94A3B8", description: "Classy and masculine slate theme" },
+  { id: "purple", label: "Royal Purple", primary: "#7C3AED", accent: "#A78BFA", description: "Modern purple aesthetic" },
+  { id: "dark", label: "Midnight", primary: "#1F2937", accent: "#6B7280", description: "Black and grey midnight theme" },
+  { id: "red", label: "Crimson Red", primary: "#DC2626", accent: "#EF4444", description: "Bold crimson red theme" },
+  { id: "blossom", label: "Elegant Rose", primary: "#BE185D", accent: "#F472B6", description: "Chic and professional rose aesthetic" },
+  { id: "notion", label: "Notion Blue", primary: "#1F4E79", accent: "#F28C28", description: "Classic blue with orange accents" },
 ];
