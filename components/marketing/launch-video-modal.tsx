@@ -66,7 +66,7 @@ export function LaunchVideoModal({ isOpen, onClose, onBookDemo }: LaunchVideoMod
                     GroundUp Product Walkthrough
                   </p>
                   <p className="text-[11px] text-slate-400 mt-1">
-                    60s Widescreen Overview · Site Request to GRN
+                    60s Widescreen Overview · Site Request to Delivery
                   </p>
                 </div>
               </div>

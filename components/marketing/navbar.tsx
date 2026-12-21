@@ -22,6 +22,7 @@ const navLinks = [
   { label: "Platform", href: "/#features" },
   { label: "ROI Calculator", href: "/#calculator" },
   { label: "Pricing", href: "/#pricing" },
+  { label: "Guest Mode", href: "/guest" },
   { label: "FAQ", href: "/#faq" },
 ];
 
@@ -71,7 +72,7 @@ export function MarketingNavbar({ onOpenDemoModal }: MarketingNavbarProps) {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <div className="hidden md:flex items-center gap-7 lg:gap-10 md:justify-self-center">
+        <div className="hidden md:flex items-center gap-6 lg:gap-8 md:justify-self-center">
           {navLinks.map((link) => (
             <Link
               key={link.label}

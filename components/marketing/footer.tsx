@@ -39,7 +39,7 @@ export function MarketingFooter({ onOpenDemoModal }: MarketingFooterProps) {
             </Link>
 
             <p className="text-xs text-slate-400 leading-relaxed max-w-xs font-normal">
-              Connect site engineers, project managers, purchase officers, and finance in real time — from Material Request to GRN.
+              Connect site engineers, project managers, purchase officers, and finance in real time — from Site Request to Delivery.
             </p>
 
             <button

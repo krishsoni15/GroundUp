@@ -5,7 +5,7 @@
 <h1 align="center">GroundUp — Construction Procurement, BOQ &amp; Site Operations OS</h1>
 
 <p align="center">
-  <strong>From Site Request to GRN. Every Material, Zero Leakage.</strong><br/>
+  <strong>From Site Request to Delivery. Every Material, Zero Leakage.</strong><br/>
   Connect site engineers, project managers, purchase officers, storekeepers, and finance in real time — replacing scattered WhatsApp threads and manual Excel sheets with BOQ-controlled procurement.
 </p>
 

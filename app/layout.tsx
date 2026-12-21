@@ -12,7 +12,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "GroundUp — Construction Procurement & Site Operations OS",
   description:
-    "Connect site engineers, project managers, purchase officers, and finance in real time — replacing scattered WhatsApp threads and Excel sheets with BOQ-controlled procurement.",
+    "Connect site engineers, project managers, purchase officers, and finance in real time — replacing scattered WhatsApp threads and Excel sheets with budget-controlled procurement.",
   icons: {
     icon: [{ url: "/logo/favicon.png", type: "image/png" }],
     apple: "/logo/favicon.png",

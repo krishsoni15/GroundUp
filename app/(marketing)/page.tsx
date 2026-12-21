@@ -255,7 +255,7 @@ function HeroSection({
           transition={{ duration: 0.55, delay: 0.06, ease: EASE_OUT_EXPO }}
           className="text-4xl sm:text-6xl lg:text-[4.35rem] font-semibold text-[#0F172A] tracking-[-0.025em] leading-[1.1] max-w-5xl"
         >
-          From Site Request to GRN.
+          From Site Request to Delivery.
           <br />
           <span className="inline-flex flex-wrap sm:flex-nowrap items-baseline justify-center gap-x-3">
             <span className="whitespace-nowrap">Every Material,</span>
@@ -269,7 +269,7 @@ function HeroSection({
           transition={{ duration: 0.55, delay: 0.12, ease: EASE_OUT_EXPO }}
           className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl font-normal"
         >
-          Connect site engineers, project managers, purchase officers, and finance in real time — replacing scattered WhatsApp threads and Excel sheets with BOQ-controlled procurement.
+          Connect site engineers, project managers, purchase officers, and finance in real time — replacing scattered WhatsApp threads and Excel sheets with budget-controlled procurement.
         </motion.p>
 
         {/* Launch Video + Book 21-Day Demo CTAs */}
@@ -299,6 +299,22 @@ function HeroSection({
             <span>21-Day Free Demo</span>
             <ArrowRight className="h-4 w-4" />
           </button>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.21, ease: EASE_OUT_EXPO }}
+          className="mt-4"
+        >
+          <Link
+            href="/guest"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#F97316] transition-colors"
+          >
+            <Eye className="h-3.5 w-3.5 text-[#F97316]" />
+            <span>Try Live Guest Mode (Explore all 15 ERP modules, no login)</span>
+            <ArrowRight className="h-3 w-3" />
+          </Link>
         </motion.div>
 
         {/* Single Verified Company Trust Mark (Notion Only) */}
@@ -395,7 +411,7 @@ function LaunchVideoSection({ onOpenDemoModal }: { onOpenDemoModal: () => void }
             <span className="text-[#F97316]">site to finance</span>
           </h2>
           <p className="mt-2.5 text-sm sm:text-base text-slate-400 leading-relaxed">
-            Watch the complete flow in one minute — from a field requisition and vendor Cost Comparison to GST Purchase Orders, Gate GRN, and Subcontractor Vouchers.
+            Watch the complete flow in one minute — from a field requisition and vendor Cost Comparison to GST Purchase Orders, Gate Deliveries &amp; Receipts, and Subcontractor Vouchers.
           </p>
         </ScrollReveal>
 
