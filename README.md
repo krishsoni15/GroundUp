@@ -2,14 +2,15 @@
 
 Official public landing website for **GroundUp** — Construction Procurement, BOQ Control & Site Operations OS.
 
+- **Live Marketing Site:** [`https://groundup-landing.vercel.app`](https://groundup-landing.vercel.app/)
 - **Public Marketing Repo:** `https://github.com/krishsoni15/GroundUp`
 - **ERP Application Portal:** [`https://groundup-erp.vercel.app`](https://groundup-erp.vercel.app/) (`https://github.com/krishsoni15/groundup-erp`)
 
 ## Product Walkthrough Film (1:00)
 
-[![Watch GroundUp 60-Second Launch Film](public/images/launch-video-poster.jpg)](public/videos/groundup-launch.mp4)
+[![Watch GroundUp 60-Second Launch Film](public/images/launch-video-poster.jpg)](https://groundup-landing.vercel.app/#launch-video)
 
-> **Watch the 60-Second Widescreen Walkthrough:** [Play Video](public/videos/groundup-launch.mp4)
+> **Watch the 60-Second Widescreen Walkthrough:** [Watch on GroundUp Live](https://groundup-landing.vercel.app/#launch-video) · [Direct MP4 Stream](https://groundup-landing.vercel.app/videos/groundup-launch.mp4)
 
 ## Quick Start
 
