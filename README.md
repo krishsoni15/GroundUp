@@ -1,0 +1,24 @@
+# GroundUp — Public Marketing & Product Showcase
+
+Official public landing website for **GroundUp** — Construction Procurement, BOQ Control & Site Operations OS.
+
+- **Public Marketing Repo:** `https://github.com/krishsoni15/GroundUp`
+- **ERP Application Portal:** [`https://groundup-erp.vercel.app`](https://groundup-erp.vercel.app/) (`https://github.com/krishsoni15/groundup-erp`)
+
+## Quick Start
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+## Key Features
+
+- Animated Hero showcase with live launch video modal & 60s inline walkthrough (`/videos/groundup-launch.mp4`)
+- Interactive 6-stage workflow & BOQ budget guardrails showcase
+- Interactive ROI Savings Calculator & transparent pricing tiers
+- Read-only `/guest` sandbox mode with 15 ERP modules and 4 role personas
+- **Log in** & **Workspace Login** links connect directly to the live ERP portal (`NEXT_PUBLIC_ERP_URL`, defaulting to `https://groundup-erp.vercel.app`)
+- `/api/demo-request` endpoint for `21-Day Free Demo` form submissions powered by Resend
+

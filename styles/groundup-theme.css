@@ -1,0 +1,130 @@
+/**
+ * GroundUp Brand System & Design Tokens
+ * 
+ * Primary brand identity for the GroundUp construction management platform.
+ * Palette: White, Off-White, Deep Navy (#0F172A), Warm Amber/Orange Accent (#D97706 / #B45309).
+ * 
+ * Architecture:
+ * - Mode (light/dark): Controlled by next-themes via .dark class
+ * - Theme (brand): Controlled by .theme-groundup class on <html>
+ */
+
+/* ============================================
+   THEME: GROUNDUP — Light Mode
+   ============================================ */
+
+.theme-groundup {
+  /* Base Colors */
+  --background: #FAFAF9;
+  --surface: #FFFFFF;
+  --surface-muted: #F5F5F4;
+  --card: #FFFFFF;
+
+  /* Primary — User Exact Colors: #1E3A8A (Navy Blue) & #FF7A00 (Vibrant Orange) */
+  --primary: #FF7A00;
+  --primary-hover: #E06B00;
+  --primary-foreground: #FFFFFF;
+  --brand-navy: #1E3A8A;
+  --brand-orange: #FF7A00;
+
+  /* Accent — Orange tint for hover/active */
+  --accent: #FFF7ED;
+  --accent-foreground: #FF7A00;
+
+  /* Text Colors */
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --foreground: #1C1917;
+  --foreground-muted: #78716C;
+
+  /* Status Tokens */
+  --success: #16A34A;
+  --warning: #D97706;
+  --error: #DC2626;
+  --info: #2563EB;
+
+  /* UI Elements */
+  --border: #E7E5E4;
+  --input: #E7E5E4;
+  --ring: #B45309;
+
+  /* Secondary & Muted */
+  --secondary: #F5F5F4;
+  --secondary-foreground: #1C1917;
+  --muted: #F5F5F4;
+  --muted-foreground: #78716C;
+
+  /* Popover & Card */
+  --popover: #FFFFFF;
+  --popover-foreground: #1C1917;
+  --card-foreground: #1C1917;
+
+  /* Destructive */
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+
+  /* Radius */
+  --radius: 0.625rem;
+
+  /* Logo */
+  --logo-filter: none;
+}
+
+/* ============================================
+   THEME: GROUNDUP — Dark Mode
+   ============================================ */
+
+.dark.theme-groundup {
+  /* Base Colors */
+  --background: #0C0A09;
+  --surface: #1C1917;
+  --surface-muted: #292524;
+  --card: #1C1917;
+
+  /* Primary — Amber Accent on Dark Surfaces */
+  --primary: #F59E0B;
+  --primary-hover: #D97706;
+  --primary-foreground: #1C1917;
+
+  /* Accent — Deep amber tint */
+  --accent: #451A03;
+  --accent-foreground: #FDE68A;
+
+  /* Text Colors */
+  --text-primary: #E7E5E4;
+  --text-secondary: #A8A29E;
+  --foreground: #E7E5E4;
+  --foreground-muted: #A8A29E;
+
+  /* Status Tokens */
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --error: #EF4444;
+  --info: #3B82F6;
+
+  /* UI Elements */
+  --border: #292524;
+  --input: #292524;
+  --ring: #F59E0B;
+
+  /* Secondary & Muted */
+  --secondary: #292524;
+  --secondary-foreground: #E7E5E4;
+  --muted: #292524;
+  --muted-foreground: #A8A29E;
+
+  /* Popover & Card */
+  --popover: #1C1917;
+  --popover-foreground: #E7E5E4;
+  --card-foreground: #E7E5E4;
+
+  /* Destructive */
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+
+  /* Radius */
+  --radius: 0.625rem;
+
+  /* Logo */
+  --logo-filter: brightness(0) invert(1);
+}
