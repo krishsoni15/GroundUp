@@ -26,34 +26,10 @@ export interface GuestRolePersona {
 }
 
 export const GUEST_PERSONAS: GuestRolePersona[] = [
-  {
-    role: "Manager",
-    name: "Aarav Singhania (Guest)",
-    initials: "AS",
-    defaultModule: "Dashboard",
-    badgeCls: "bg-[#0F172A] text-white",
-  },
-  {
-    role: "Site Engineer",
-    name: "Rohan Verma (Guest)",
-    initials: "RV",
-    defaultModule: "RFQs & CC",
-    badgeCls: "bg-[#F97316] text-white",
-  },
-  {
-    role: "Purchase Officer",
-    name: "Kavya Nair (Guest)",
-    initials: "KN",
-    defaultModule: "Purchase Order",
-    badgeCls: "bg-[#2563EB] text-white",
-  },
-  {
-    role: "Accounting",
-    name: "Siddharth Rao (Guest)",
-    initials: "SR",
-    defaultModule: "Vouchers",
-    badgeCls: "bg-emerald-700 text-white",
-  },
+  { role: "Manager", name: "Aarav Singhania", initials: "AS", defaultModule: "Dashboard", badgeCls: "bg-[#0F172A] text-white" },
+  { role: "Site Engineer", name: "Rohan Verma", initials: "RV", defaultModule: "Dashboard", badgeCls: "bg-[#F97316] text-white" },
+  { role: "Purchase Officer", name: "Kavya Nair", initials: "KN", defaultModule: "Dashboard", badgeCls: "bg-[#2563EB] text-white" },
+  { role: "Accounting", name: "Siddharth Rao", initials: "SR", defaultModule: "Dashboard", badgeCls: "bg-emerald-700 text-white" },
 ];
 
 export const GUEST_PROJECTS = [
@@ -65,6 +41,8 @@ export const GUEST_PROJECTS = [
     spent: "₹3.12 Cr",
     utilization: 65,
     status: "Active",
+    manager: "Aarav Singhania",
+    createdAt: "12 Aug 2026",
     boqItems: [
       { code: "BOQ-101", item: "OPC 53 Grade Cement", target: "12,000 Bags", ordered: "9,400 Bags", received: "8,900 Bags", pct: 78 },
       { code: "BOQ-102", item: "Fe-550D TMT Rebar (12mm–20mm)", target: "180 MT", ordered: "136 MT", received: "124 MT", pct: 76 },
@@ -79,6 +57,8 @@ export const GUEST_PROJECTS = [
     spent: "₹1.98 Cr",
     utilization: 58,
     status: "Active",
+    manager: "Aarav Singhania",
+    createdAt: "04 Sep 2026",
     boqItems: [
       { code: "BOQ-201", item: "PEB Structural Steel Columns", target: "240 MT", ordered: "165 MT", received: "140 MT", pct: 69 },
       { code: "BOQ-202", item: "20mm Crushed Basalt Grit", target: "3,600 Tons", ordered: "2,100 Tons", received: "2,050 Tons", pct: 58 },
@@ -92,6 +72,8 @@ export const GUEST_PROJECTS = [
     spent: "₹4.45 Cr",
     utilization: 72,
     status: "Active",
+    manager: "Aarav Singhania",
+    createdAt: "19 Jul 2026",
     boqItems: [
       { code: "BOQ-301", item: "AAC Masonry Blocks (200mm)", target: "42,000 Nos", ordered: "31,000 Nos", received: "29,800 Nos", pct: 74 },
       { code: "BOQ-302", item: "Armoured Power Cable 3.5C", target: "8,500 m", ordered: "5,200 m", received: "5,200 m", pct: 61 },
@@ -105,6 +87,8 @@ export const GUEST_PROJECTS = [
     spent: "₹1.35 Cr",
     utilization: 47,
     status: "Mobilizing",
+    manager: "Rohan Verma",
+    createdAt: "28 Oct 2026",
     boqItems: [
       { code: "BOQ-401", item: "VG-30 Paving Bitumen", target: "140 Drums", ordered: "75 Drums", received: "60 Drums", pct: 54 },
     ],
@@ -179,149 +163,82 @@ export const GUEST_FOLLOWUPS = [
   },
 ];
 
-export const GUEST_MODULE_DATA: Record<
-  Exclude<GuestModule, "Dashboard" | "Projects (Site)">,
-  {
-    subtitle: string;
-    primaryActionLabel: string;
-    columns: [string, string, string, string];
-    rows: { col1: string; col2: string; col3: string; badge: string; badgeCls: string; detail?: string }[];
-  }
-> = {
-  "RFQs & CC": {
-    subtitle: "Material requisitions from site & multi-vendor Cost Comparison matrices",
-    primaryActionLabel: "View Sample Request Form",
-    columns: ["Requisition / Material", "Site / Qty", "3-Vendor CC Status", "Approval"],
-    rows: [
-      { col1: "REQ-DEMO-1052 · OPC 53 Cement", col2: "Crestline · 800 Bags", col3: "3 Quotes · L1 ₹340/bag", badge: "Approved", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200", detail: "Tower B Slab 4 pour requirement" },
-      { col1: "REQ-DEMO-1051 · 16mm TMT Rebar", col2: "Orion Hub · 22 MT", col3: "3 Quotes · L1 ₹58,900/MT", badge: "CC Pending", badgeCls: "bg-amber-50 text-amber-700 border-amber-200", detail: "Awaiting Manager sign-off on freight" },
-      { col1: "REQ-DEMO-1049 · Waterproofing Compound", col2: "Horizon Plaza · 250 L", col3: "2 Quotes Verified", badge: "PO Issued", badgeCls: "bg-indigo-50 text-[#2563EB] border-indigo-200", detail: "Basement raft slab coating" },
-      { col1: "REQ-DEMO-1047 · AAC Blocks 200mm", col2: "Crestline · 4,500 Nos", col3: "RFQ Sent to 4 Vendors", badge: "Awaiting Quotes", badgeCls: "bg-slate-100 text-slate-700 border-slate-200", detail: "5th Floor brickwork schedule" },
-    ],
-  },
-  "Purchase Order": {
-    subtitle: "Standardized GST Purchase Orders synced with approved Cost Comparisons",
-    primaryActionLabel: "View Sample PO Form & PDF",
-    columns: ["PO Reference / Material", "Vendor", "Order Value (Incl. GST)", "Status"],
-    rows: [
-      { col1: "PO-DEMO-4829 · 12mm Fe-550D TMT (14 MT)", col2: "Crest Steel Agencies", col3: "₹9,82,940", badge: "Signed & Sent", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "PO-DEMO-4824 · OPC 53 Cement (800 Bags)", col2: "Narmada Cement Works", col3: "₹3,48,160", badge: "In Transit", badgeCls: "bg-blue-50 text-blue-700 border-blue-200" },
-      { col1: "PO-DEMO-4819 · Conduit Pipe 25mm (2,400 m)", col2: "Aether Electricals LLP", col3: "₹2,31,280", badge: "Awaiting Sign", badgeCls: "bg-amber-50 text-amber-700 border-amber-200" },
-      { col1: "PO-DEMO-4812 · M30 Concrete (45 m³)", col2: "PrimeConcrete RMC", col3: "₹2,92,050", badge: "Scheduled", badgeCls: "bg-indigo-50 text-[#2563EB] border-indigo-200" },
-    ],
-  },
-  "Pending POs": {
-    subtitle: "Open Purchase Orders awaiting vendor dispatch or overdue delivery follow-ups",
-    primaryActionLabel: "View Escalation Summary",
-    columns: ["PO & Required Date", "Project / Vendor", "Pending Material", "Urgency"],
-    rows: [
-      { col1: "PO-DEMO-4829 · Due 22 Dec", col2: "Crestline · Crest Steel", col3: "12mm Fe-550D TMT (14 MT)", badge: "Urgent", badgeCls: "bg-rose-50 text-rose-700 border-rose-200" },
-      { col1: "PO-DEMO-4824 · Due 24 Dec", col2: "Orion Hub · Narmada Cement", col3: "OPC 53 Cement (800 Bags)", badge: "2 Days Left", badgeCls: "bg-amber-50 text-amber-700 border-amber-200" },
-      { col1: "PO-DEMO-4819 · Due 26 Dec", col2: "Horizon Plaza · Aether Elec.", col3: "25mm PVC Conduit (2,400 m)", badge: "On Track", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-    ],
-  },
-  "Delivery Challan": {
-    subtitle: "Gate dispatch slips, vehicle numbers, and driver verification records",
-    primaryActionLabel: "View Sample Challan Form",
-    columns: ["Challan & Truck Plate", "Linked PO / Vendor", "Dispatched Qty", "Dispatch State"],
-    rows: [
-      { col1: "DC-DEMO-9845 · GJ-18-ZZ-1190", col2: "PO-4824 · Narmada Cement", col3: "800 Bags OPC 53", badge: "At Site Gate", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "DC-DEMO-9841 · GJ-05-AB-7741", col2: "PO-4829 · Crest Steel", col3: "14.0 MT TMT Bars", badge: "In Transit", badgeCls: "bg-blue-50 text-blue-700 border-blue-200" },
-      { col1: "DC-DEMO-9838 · GJ-01-XY-5520", col2: "PO-4812 · PrimeConcrete", col3: "18 m³ M30 Batch #1", badge: "Unloading", badgeCls: "bg-amber-50 text-amber-700 border-amber-200" },
-    ],
-  },
-  GRN: {
-    subtitle: "Photo-verified Goods Receipt Notes reconciled against ordered Purchase Orders",
-    primaryActionLabel: "View Sample GRN Inspection",
-    columns: ["GRN & Challan Ref", "Site Storekeeper", "Verified Qty", "Inspection Result"],
-    rows: [
-      { col1: "GRN-DEMO-0718 · DC-9845", col2: "Crestline Store Yard", col3: "800 / 800 Bags", badge: "Matched · Synced", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "GRN-DEMO-0715 · DC-9832", col2: "Orion Hub Gate #1", col3: "136 / 140 Tons (-4 Short)", badge: "Shortage Flagged", badgeCls: "bg-rose-50 text-rose-700 border-rose-200" },
-      { col1: "GRN-DEMO-0711 · DC-9820", col2: "Horizon Plaza Yard", col3: "5,200 / 5,200 m Cable", badge: "Matched · Synced", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-    ],
-  },
-  Inventory: {
-    subtitle: "Live central yard & site stock levels updated automatically after each GRN",
-    primaryActionLabel: "View Stock Transfer Form",
-    columns: ["Material & Category", "Location / Yard", "Current Stock", "Threshold Status"],
-    rows: [
-      { col1: "OPC 53 Grade Cement · Binding", col2: "Crestline Sky Residences", col3: "2,480 Bags", badge: "Healthy", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "Fe-550D 16mm TMT · Reinforcement", col2: "Central Yard A", col3: "44.5 MT", badge: "Healthy", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "Dr. Fixit Waterproof LW+ · Chem.", col2: "Horizon Commercial Plaza", col3: "45 Liters", badge: "Low Stock Alert", badgeCls: "bg-rose-50 text-rose-700 border-rose-200" },
-      { col1: "AAC Masonry Blocks · Civil", col2: "Crestline Sky Residences", col3: "6,200 Nos", badge: "Reorder Soon", badgeCls: "bg-amber-50 text-amber-700 border-amber-200" },
-    ],
-  },
-  Vendors: {
-    subtitle: "Central supplier directory with GSTIN verification, categories, and order volume",
-    primaryActionLabel: "View Vendor Profile Form",
-    columns: ["Vendor Name & GSTIN", "Primary Categories", "Total Demo Spend", "Compliance"],
-    rows: [
-      { col1: "Crest Steel Agencies · 24AAACC9102R1Z", col2: "TMT Steel & Structural", col3: "₹64.50 Lakhs", badge: "GST Verified", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "Narmada Cement Works · 24AABCN4418K1P", col2: "OPC / PPC Cement", col3: "₹42.10 Lakhs", badge: "GST Verified", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "Aether Electricals LLP · 24AAECA8810L1M", col2: "Conduits & HT Cables", col3: "₹18.80 Lakhs", badge: "Active", badgeCls: "bg-indigo-50 text-[#2563EB] border-indigo-200" },
-      { col1: "PrimeConcrete RMC · 24AABCP2290D1F", col2: "Ready-Mix Concrete", col3: "₹51.40 Lakhs", badge: "GST Verified", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-    ],
-  },
-  Measuring: {
-    subtitle: "On-site work measurement books (MB) & subcontractor billable quantities",
-    primaryActionLabel: "View Sample MB Sheet",
-    columns: ["Measurement Entry", "Project & Subcontractor", "Measured Qty", "Verification"],
-    rows: [
-      { col1: "MB-DEMO-204 · 4th Floor Slab Pour", col2: "Crestline · Alpha Formwork", col3: "1,420 sq.m", badge: "Certified", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "MB-DEMO-201 · Exterior Plaster East Wing", col2: "Horizon Plaza · Zenith Masons", col3: "890 sq.m", badge: "Checked", badgeCls: "bg-blue-50 text-blue-700 border-blue-200" },
-      { col1: "MB-DEMO-198 · Trench Excavation Lot-4", col2: "Saffron Road · EarthMove Co.", col3: "640 cu.m", badge: "Pending Audit", badgeCls: "bg-amber-50 text-amber-700 border-amber-200" },
-    ],
-  },
-  Agencies: {
-    subtitle: "Labor contractors & civil execution agencies linked to project work orders",
-    primaryActionLabel: "View Agency Record",
-    columns: ["Agency Name", "Trade Specialization", "Active Work Orders", "Status"],
-    rows: [
-      { col1: "Alpha Formwork & Shuttering", col2: "RCC Shuttering & Bar Bending", col3: "3 Active Sites", badge: "Approved", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "Zenith Masonry Contractors", col2: "AAC Blockwork & Plastering", col3: "2 Active Sites", badge: "Approved", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "SparkLine MEP Systems", col2: "Electrical & Fire Plumbing", col3: "2 Active Sites", badge: "Under Review", badgeCls: "bg-amber-50 text-amber-700 border-amber-200" },
-    ],
-  },
-  Vouchers: {
-    subtitle: "Payment vouchers cleared via strict 3-way reconciliation (PO + GRN + Tax Invoice)",
-    primaryActionLabel: "View Sample Voucher Form",
-    columns: ["Voucher & Invoice Ref", "Vendor / PO Link", "Net Payable", "3-Way Match"],
-    rows: [
-      { col1: "VOUCH-DEMO-154 · INV-9910", col2: "Crest Steel · PO-4829", col3: "₹9,82,940", badge: "Reconciled · Ready", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "VOUCH-DEMO-152 · INV-4418", col2: "Aether Elec. · PO-4819", col3: "₹2,31,280", badge: "Paid via NEFT", badgeCls: "bg-indigo-50 text-[#2563EB] border-indigo-200" },
-      { col1: "VOUCH-DEMO-149 · INV-3092", col2: "PrimeConcrete · PO-4812", col3: "₹2,92,050", badge: "Awaiting GRN", badgeCls: "bg-amber-50 text-amber-700 border-amber-200" },
-    ],
-  },
-  "User Management": {
-    subtitle: "Role-Based Access Control (RBAC) assignments across site and office users",
-    primaryActionLabel: "View RBAC Matrix",
-    columns: ["Team Member (Fictional)", "Assigned Role", "Scoped Projects", "Account State"],
-    rows: [
-      { col1: "Aarav Singhania · aarav@demo-erp.test", col2: "Project Manager", col3: "All 4 Demo Projects", badge: "Active", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "Rohan Verma · rohan@demo-erp.test", col2: "Site Engineer", col3: "Crestline, Orion Hub", badge: "Active", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "Kavya Nair · kavya@demo-erp.test", col2: "Purchase Officer", col3: "All 4 Demo Projects", badge: "Active", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "Siddharth Rao · finance@demo-erp.test", col2: "Accounting", col3: "All Ledgers & Vouchers", badge: "Active", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-    ],
-  },
-  "Daily Reports": {
-    subtitle: "Daily site progress summaries, workforce deployment & weather/delay logs",
-    primaryActionLabel: "View Sample Daily Log Form",
-    columns: ["Date & Site", "Submitted By", "Work Summary & Manpower", "Status"],
-    rows: [
-      { col1: "20 Dec 26 · Crestline Sky", col2: "Rohan Verma (Site Eng)", col3: "42 Masons · Tower B Slab Shuttering", badge: "Logged", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "20 Dec 26 · Orion Logistics", col2: "Rohan Verma (Site Eng)", col3: "18 Welders · PEB Truss Bay 3", badge: "Logged", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { col1: "19 Dec 26 · Horizon Plaza", col2: "Site Supervisor #2", col3: "26 Technicians · Rising Main Conduit", badge: "Logged", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-    ],
-  },
-  Logs: {
-    subtitle: "Immutable audit trail of approvals, GRN gate inspections & stock updates",
-    primaryActionLabel: "Export Disabled in Guest Mode",
-    columns: ["Timestamp & Action", "Actor Role", "Target Record", "Verification"],
-    rows: [
-      { col1: "10:42 AM · Verified Gate GRN", col2: "Site Storekeeper", col3: "GRN-DEMO-0718 (+800 Bags)", badge: "Immutable", badgeCls: "bg-slate-100 text-slate-700 border-slate-200" },
-      { col1: "09:58 AM · Approved PO PDF", col2: "Project Manager", col3: "PO-DEMO-4829 (₹9,82,940)", badge: "Immutable", badgeCls: "bg-slate-100 text-slate-700 border-slate-200" },
-      { col1: "09:15 AM · Submitted L1 CC Matrix", col2: "Purchase Officer", col3: "CC-DEMO-405 (Saved ₹1.69L)", badge: "Immutable", badgeCls: "bg-slate-100 text-slate-700 border-slate-200" },
-    ],
-  },
-};
+export const GUEST_CC_ROWS = [
+  { reqId: "REQ-1052", item: "OPC 53 Grade Cement", subText: "Binding · UltraTech / Narmada spec", qty: "800 Bags", project: "Crestline Sky Residences", quotesCount: 3, bestVendor: "Narmada Cement Works (L1)", bestRate: "₹340/bag", filterKey: "approved", statusLabel: "Approved CC", barColor: "#10B981", actionLabel: "View CC" },
+  { reqId: "REQ-1051", item: "16mm Fe-550D TMT Rebar", subText: "Reinforcement · IS 1786 certified", qty: "22 MT", project: "Orion Logistics Hub", quotesCount: 3, bestVendor: "Crest Steel Agencies (L1)", bestRate: "₹58,900/MT", filterKey: "review_pending", statusLabel: "Review Pending CC", barColor: "#F59E0B", actionLabel: "Review CC" },
+  { reqId: "REQ-1049", item: "Dr. Fixit Waterproof LW+", subText: "Chemicals · Basement raft coat", qty: "250 L", project: "Horizon Commercial Plaza", quotesCount: 2, bestVendor: "Saffron Chem Distributors", bestRate: "₹182/L", filterKey: "query_cc", statusLabel: "Query CC", barColor: "#6366F1", actionLabel: "Resolve Query" },
+  { reqId: "REQ-1047", item: "AAC Masonry Blocks 200mm", subText: "Civil · 5th Floor partition wall", qty: "4,500 Nos", project: "Crestline Sky Residences", quotesCount: 0, bestVendor: "Awaiting Quotes", bestRate: "—", filterKey: "pending_create", statusLabel: "Ready for CC", barColor: "#14B8A6", actionLabel: "Create CC" },
+];
 
+export const GUEST_PO_ROWS = [
+  { reqId: "REQ-1048", poNumber: "PO-DEMO-4829", item: "12mm Fe-550D TMT Bars", subText: "Tower B Slab 4 · ₹9,82,940 incl. GST", qty: "14 MT", vendor: "Crest Steel Agencies", project: "Crestline Sky Residences", expiry: "31 Dec 26", filterKey: "signed_po", statusLabel: "Signed PO", barColor: "#10B981", actionLabel: "View PDF" },
+  { reqId: "REQ-1045", poNumber: "PO-DEMO-4824", item: "OPC 53 Grade Cement", subText: "Silo Batch #2 · ₹3,48,160 incl. GST", qty: "800 Bags", vendor: "Narmada Cement Works", project: "Orion Logistics Hub", expiry: "02 Jan 27", filterKey: "signed_po", statusLabel: "Signed PO", barColor: "#10B981", actionLabel: "View PDF" },
+  { reqId: "REQ-1043", poNumber: "PO-DEMO-4819", item: "Conduit PVC Pipe 25mm", subText: "MEP Rising Main · ₹2,31,280 incl. GST", qty: "2,400 m", vendor: "Aether Electricals LLP", project: "Horizon Commercial Plaza", expiry: "29 Dec 26", filterKey: "sign_pending", statusLabel: "Sign Pending", barColor: "#F59E0B", actionLabel: "Review & Sign" },
+  { reqId: "REQ-1041", poNumber: "PO-DEMO-4815", item: "VG-30 Paving Bitumen", subText: "Ring Road Lot-4 · Returned for freight check", qty: "40 Drums", vendor: "Vindhya Asphalt Co.", project: "Saffron Ring Road Lot-4", expiry: "05 Jan 27", filterKey: "query_po", statusLabel: "Query PO", barColor: "#6366F1", actionLabel: "Edit Draft" },
+  { reqId: "REQ-1052", poNumber: "Pending", item: "OPC 53 Grade Cement", subText: "Approved CC · Ready for PO generation", qty: "800 Bags", vendor: "Narmada Cement Works", project: "Crestline Sky Residences", expiry: "—", filterKey: "pending_create", statusLabel: "Ready for PO", barColor: "#14B8A6", actionLabel: "Create PO" },
+];
+
+export const GUEST_DC_ROWS = [
+  { reqId: "REQ-1045", dcNumber: "DC-DEMO-9845", item: "OPC 53 Cement", mode: "Private Truck · GJ-18-ZZ-1190", qty: "800 Bags", project: "Orion Logistics Hub", vendor: "Narmada Cement Works", statusLabel: "Out for Delivery", barColor: "#3B82F6" },
+  { reqId: "REQ-1048", dcNumber: "DC-DEMO-9841", item: "12mm Fe-550D TMT Steel", mode: "Vendor Direct · GJ-05-AB-7741", qty: "14 MT", project: "Crestline Sky Residences", vendor: "Crest Steel Agencies", statusLabel: "Delivered", barColor: "#10B981" },
+  { reqId: "REQ-1042", dcNumber: "DC-DEMO-9838", item: "M30 Ready-Mix Concrete", mode: "Public Transit Mixer · GJ-01-XY-5520", qty: "18 m³", project: "Crestline Sky Residences", vendor: "PrimeConcrete RMC", statusLabel: "In Transit", barColor: "#F59E0B" },
+];
+
+export const GUEST_GRN_ROWS = [
+  { grnNumber: "GRN-2026-0718", grnDate: "20 Dec 26", poNumber: "PO-DEMO-4829", material: "12mm Fe-550D TMT Steel (14 MT)", total: "₹9,82,940", site: "Crestline Sky Residences", invoiceNo: "INV-CSA-9910", status: "Matched · Synced" },
+  { grnNumber: "GRN-2026-0715", grnDate: "18 Dec 26", poNumber: "PO-DEMO-4806", material: "20mm Crushed Grit (116 / 120 Tons)", total: "₹1,09,620", site: "Saffron Ring Road Lot-4", invoiceNo: "INV-VSC-4402", status: "Shortage Logged (-4T)" },
+  { grnNumber: "GRN-2026-0711", grnDate: "15 Dec 26", poNumber: "PO-DEMO-4798", material: "Armoured Power Cable 3.5C (5,200 m)", total: "₹14,20,000", site: "Horizon Commercial Plaza", invoiceNo: "INV-AE-8812", status: "Matched · Synced" },
+];
+
+export const GUEST_INVENTORY_ROWS = [
+  { item: "OPC 53 Grade Cement", desc: "High-strength ordinary portland cement", stock: "2,480", unit: "Bags", hsn: "25232910", category: "Binding Material", subCat: "OPC Cement", vendor: "Narmada Cement Works", status: "Healthy" },
+  { item: "Fe-550D 16mm TMT Bar", desc: "Earthquake-resistant thermo-mechanically treated steel", stock: "44.5", unit: "MT", hsn: "72142090", category: "Steel & Rebar", subCat: "TMT Bars", vendor: "Crest Steel Agencies", status: "Healthy" },
+  { item: "Dr. Fixit Waterproof LW+", desc: "Integral liquid waterproofing compound", stock: "45", unit: "Liters", hsn: "38244090", category: "Construction Chemicals", subCat: "Admixtures", vendor: "Saffron Chem Distributors", status: "Low Stock" },
+  { item: "AAC Masonry Blocks 200mm", desc: "Autoclaved aerated lightweight blocks", stock: "6,200", unit: "Nos", hsn: "68101190", category: "Masonry", subCat: "AAC Blocks", vendor: "Crest Blocktech", status: "Reorder Soon" },
+];
+
+export const GUEST_VENDOR_ROWS = [
+  { company: "Crest Steel Agencies", contact: "Vikram Patel", email: "sales@creststeel.demo", phone: "+91 98250 11204", gst: "24AAACC9102R1Z5", pan: "AAACC9102R", address: "GIDC Estate Phase-III, Ahmedabad", stats: "24 POs · ₹64.5L" },
+  { company: "Narmada Cement Works", contact: "Meera Shah", email: "dispatch@narmada.demo", phone: "+91 98790 33118", gst: "24AABCN4418K1P2", pan: "AABCN4418K", address: "Bharuch Industrial Belt, GJ", stats: "18 POs · ₹42.1L" },
+  { company: "Aether Electricals LLP", contact: "Karthik Nair", email: "orders@aetherelec.demo", phone: "+91 99090 44810", gst: "24AAECA8810L1M9", pan: "AAECA8810L", address: "SG Highway Business Park, Ahmedabad", stats: "11 POs · ₹18.8L" },
+  { company: "PrimeConcrete RMC", contact: "Dinesh Joshi", email: "batching@primecon.demo", phone: "+91 97240 88219", gst: "24AABCP2290D1F7", pan: "AABCP2290D", address: "Sanand Ring Plant #2, GJ", stats: "15 POs · ₹51.4L" },
+];
+
+export const GUEST_MEASURING_ROWS = [
+  { code: "BOQ-101", item: "OPC 53 Grade Cement", project: "Crestline Sky Residences", delivered: "8,900 Bags", installed: "7,420 Bags", unit: "Bags", lastDate: "20 Dec 26", by: "Rohan Verma" },
+  { code: "BOQ-102", item: "Fe-550D TMT Rebar", project: "Crestline Sky Residences", delivered: "124 MT", installed: "109.5 MT", unit: "MT", lastDate: "19 Dec 26", by: "Rohan Verma" },
+  { code: "BOQ-301", item: "AAC Masonry Blocks (200mm)", project: "Horizon Commercial Plaza", delivered: "29,800 Nos", installed: "26,400 Nos", unit: "Nos", lastDate: "18 Dec 26", by: "Site Supervisor #2" },
+];
+
+export const GUEST_AGENCY_ROWS = [
+  { name: "Alpha Formwork & Shuttering", contact: "Ramesh Yadav · +91 98251 99012", contracts: 3, budget: "₹45,00,000", billed: "₹28,40,000", paid: "₹24,00,000", owed: "₹4,40,000", status: "Active" },
+  { name: "Zenith Masonry Contractors", contact: "Suresh Prajapati · +91 98980 77104", contracts: 2, budget: "₹32,00,000", billed: "₹19,20,000", paid: "₹17,50,000", owed: "₹1,70,000", status: "Active" },
+  { name: "SparkLine MEP Systems", contact: "Imran Shaikh · +91 97120 44318", contracts: 2, budget: "₹28,50,000", billed: "₹11,60,000", paid: "₹9,00,000", owed: "₹2,60,000", status: "Active" },
+];
+
+export const GUEST_VOUCHER_ROWS = [
+  { voucherNo: "VOUCH-0154", date: "20 Dec 26", agency: "Alpha Formwork & Shuttering", project: "Crestline Sky Residences · RCC Slab 4", type: "Debit", amount: "₹4,85,000", desc: "RA Bill #4 certified against MB-204", recordedBy: "Siddharth Rao" },
+  { voucherNo: "VOUCH-0153", date: "19 Dec 26", agency: "Alpha Formwork & Shuttering", project: "Crestline Sky Residences · RCC Slab 4", type: "Credit", amount: "₹4,00,000", desc: "NEFT Ref #DEMO-992014 cleared", recordedBy: "Aarav Singhania" },
+  { voucherNo: "VOUCH-0152", date: "17 Dec 26", agency: "Zenith Masonry Contractors", project: "Horizon Commercial Plaza · AAC Blockwork", type: "Credit", amount: "₹2,50,000", desc: "Part payment against Wing A blockwork", recordedBy: "Siddharth Rao" },
+  { voucherNo: "VOUCH-0151", date: "15 Dec 26", agency: "SparkLine MEP Systems", project: "Horizon Commercial Plaza · HT Conduits", type: "Debit", amount: "₹3,10,000", desc: "Certified MEP first-fix billing", recordedBy: "Siddharth Rao" },
+];
+
+export const GUEST_USER_ROWS = [
+  { fullName: "Aarav Singhania", username: "aarav.mgr", role: "Manager", status: "Active", phone: "+91 98250 10001", sites: "All 4 Projects", created: "01 Jul 26" },
+  { fullName: "Rohan Verma", username: "rohan.site", role: "Site Engineer", status: "Active", phone: "+91 98250 10002", sites: "Crestline, Orion Hub", created: "05 Jul 26" },
+  { fullName: "Kavya Nair", username: "kavya.po", role: "Purchase Officer", status: "Active", phone: "+91 98250 10003", sites: "All 4 Projects", created: "08 Jul 26" },
+  { fullName: "Siddharth Rao", username: "siddharth.fin", role: "Accounting", status: "Active", phone: "+91 98250 10004", sites: "All 4 Projects", created: "12 Jul 26" },
+];
+
+export const GUEST_REPORT_ROWS = [
+  { date: "20 Dec 26", user: "Rohan Verma", role: "Site Engineer", pos: 0, reqs: 3, grns: 2, summary: "Verified 800 OPC Cement bags & logged Tower B Slab 4 MB quantities.", status: "Sent to Manager" },
+  { date: "20 Dec 26", user: "Kavya Nair", role: "Purchase Officer", pos: 4, reqs: 5, grns: 0, summary: "Closed 3-vendor CC for 16mm TMT & dispatched PO-DEMO-4829 PDF.", status: "Sent to Manager" },
+  { date: "19 Dec 26", user: "Siddharth Rao", role: "Accounting", pos: 0, reqs: 0, grns: 3, summary: "Matched 3 GRN invoices & issued VOUCH-0153/0154 ledger entries.", status: "Reviewed" },
+];
+
+export const GUEST_LOG_ROWS = [
+  { time: "20 Dec 26 · 10:42 AM", user: "Rohan Verma", role: "site_engineer", reqNo: "GRN-0718", content: "Confirmed gate receipt of 800/800 Bags OPC 53 Cement (+DC-DEMO-9845).", status: "delivered" },
+  { time: "20 Dec 26 · 09:58 AM", user: "Aarav Singhania", role: "manager", reqNo: "PO-4829", content: "Digitally signed Purchase Order PO-DEMO-4829 for Crest Steel Agencies (₹9,82,940).", status: "approved" },
+  { time: "20 Dec 26 · 09:15 AM", user: "Kavya Nair", role: "purchase_officer", reqNo: "REQ-1051", content: "Submitted 3-vendor Cost Comparison CC-405 recommending Crest Steel (L1).", status: "cc_pending" },
+  { time: "19 Dec 26 · 06:20 PM", user: "Aarav Singhania", role: "manager", reqNo: "SYSTEM", content: "Logged into GroundUp ERP workspace via RS256 session.", status: "login" },
+];
